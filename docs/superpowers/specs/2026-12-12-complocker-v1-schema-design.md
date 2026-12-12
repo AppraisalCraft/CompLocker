@@ -1,4 +1,4 @@
-# complocker v1: schema and MCP ingestion design
+# CompLocker v1: schema and MCP ingestion design
 
 Date: 2026-12-12
 Status: design approved for a first build; nothing here is implemented yet.
@@ -10,11 +10,11 @@ Throughout this document, **[Owner]** marks a decision the project owner made, a
 
 ## 1. Intent
 
-complocker is a local-first database of property facts for people who work with comparables: appraisers, brokers, analysts and lenders.
+CompLocker is a local-first database of property facts for people who work with comparables: appraisers, brokers, analysts and lenders.
 
-Comparable data usually lives in PDFs, spreadsheets and the memory of whoever last used it. A comp gets retyped into each new report, its source is forgotten, and nobody can say what the building looked like on the day it sold. complocker gives those facts one durable home, with a source on every record and an honest account of what was known as of each date.
+Comparable data usually lives in PDFs, spreadsheets and the memory of whoever last used it. A comp gets retyped into each new report, its source is forgotten, and nobody can say what the building looked like on the day it sold. CompLocker gives those facts one durable home, with a source on every record and an honest account of what was known as of each date.
 
-The first way data gets in is an AI agent. A user drops a PDF or a CSV into the assistant they already use and says "extract these comps and add them to my comp database". The agent reads the document, works out what kind of records it holds, finds or creates the properties, and writes the records through complocker's MCP server. The user reviews and verifies them afterwards.
+The first way data gets in is an AI agent. A user drops a PDF or a CSV into the assistant they already use and says "extract these comps and add them to my comp database". The agent reads the document, works out what kind of records it holds, finds or creates the properties, and writes the records through CompLocker's MCP server. The user reviews and verifies them afterwards.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -216,7 +216,7 @@ The full DDL is in the companion SQL file. The eight standard columns are omitte
 | `field_definition` | User-defined fields. |
 | `change_log` | Append-only history. |
 
-**Local, rebuildable, not replicated:** `resolved_state`, `comparable_index`, an FTS5 table, and `local_metadata` (device id and settings). These are not in the SQL file; the builder defines them in a second migration. Each carries `locker_id`, and they are refreshed inside the transaction of every write that touches a property, so search is never behind the data. An R*Tree is optional: v1 search uses the `latitude` and `longitude` index with a bounding box.
+**Local, not replicated:** A second migration defines four tables. The three rebuildable search tables (`resolved_state`, `comparable_index` and an FTS5 table) each carry `locker_id`. Every write that touches a property refreshes them in the same transaction, so search is never behind the data. The `local_metadata` table holds the device id and device-wide settings without a `locker_id`. An R*Tree is optional: v1 search uses the `latitude` and `longitude` index with a bounding box.
 
 **Reserved for later:** comp sets, adjustments and ratings; locker membership and record sharing; `lease_space`, multi-parcel junctions for transfers and assessments, parcel lineage, rent rolls, loans, liens, permits, valuations.
 
@@ -492,7 +492,7 @@ Every write transaction is `BEGIN IMMEDIATE`. The database file must not live in
 ### 5.8 Crate layout
 
 ```
-complocker/
+CompLocker/
   crates/
     complocker-core/     types, units, money, typed record inputs and their schemas, resolver, matching rules; no I/O
     complocker-store/    Diesel schema, models, repositories, search, change log, validation
@@ -514,7 +514,7 @@ complocker/
 
 Many users will bring in MLS exports, so residential fields follow the RESO Data Dictionary 2.1 closely.
 
-> Residential field names and lookup values in complocker are derived from the RESO Data Dictionary 2.1, published by the Real Estate Standards Organization (RESO), and converted to snake_case. complocker is an independent project. It is not certified by, endorsed by, sponsored by, or affiliated with RESO. "RESO" is a trademark of the Real Estate Standards Organization.
+> Residential field names and lookup values in CompLocker are derived from the RESO Data Dictionary 2.1, published by the Real Estate Standards Organization (RESO), and converted to snake_case. CompLocker is an independent project. It is not certified by, endorsed by, sponsored by, or affiliated with RESO. "RESO" is a trademark of the Real Estate Standards Organization.
 
 The README and the `NOTICE.md` beside the generated dictionary subset must carry that paragraph word for word. A field description may use the short form: "Corresponds to the RESO Data Dictionary field `ClosePrice`."
 
@@ -581,7 +581,7 @@ The README and the `NOTICE.md` beside the generated dictionary subset must carry
 
 ### 5.10 Public library API and REST interface [Owner: both; shapes are design calls]
 
-**Intent.** A Rust program can use complocker without MCP, through a small documented API. An application on the same device that does not speak MCP can use it over HTTP. Every interface runs the same code, so a rule is written once.
+**Intent.** A Rust program can use CompLocker without MCP, through a small documented API. An application on the same device that does not speak MCP can use it over HTTP. Every interface runs the same code, so a rule is written once.
 
 ```
  Rust caller ──────────────► complocker::Locker  (typed methods, one per tool)
@@ -667,7 +667,7 @@ The README and the `NOTICE.md` beside the generated dictionary subset must carry
 - **No protocol of its own.** An embedding application whose plugin protocol is JSON-RPC over stdio can start `complocker mcp` as it is. If such a protocol adds its own greeting or encoding, the adapter for it is a few lines over the dispatcher, like the MCP and REST adapters. v1 does not build one, and does not add a binary encoding: batches are small.
 - **The dispatcher builds for the browser.** It needs no async runtime. A browser embedding can pass the same tool calls over its own message channel.
 - **Not in v1:** a sandboxed WebAssembly component build. The database needs a file system the sandbox would have to supply; the in-process crate covers the browser.
-- **Provider adapters.** An application that defines its own comparable-source and property-record provider interfaces can implement them over two calls each: `search_records` and `get_record` for comparables, `find_property` and `get_record` for property records. Results already carry their source and review status. The adapters belong to the application; complocker keeps the calls stable.
+- **Provider adapters.** An application that defines its own comparable-source and property-record provider interfaces can implement them over two calls each: `search_records` and `get_record` for comparables, `find_property` and `get_record` for property records. Results already carry their source and review status. The adapters belong to the application; CompLocker keeps the calls stable.
 
 **Library choice [Design call]**
 

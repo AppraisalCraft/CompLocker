@@ -1,0 +1,357 @@
+# CompLocker built-in governed attributes, feature categories and refused names.
+
+[[not_a_fact]]
+name = "condition"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "quality"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "overall_condition"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "overall_quality"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "view"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "view_type"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "view_rating"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "location"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "location_rating"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "functional_utility"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "effective_age"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "effective_year_built"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "year_built_effective"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "bedrooms_possible"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "possible_use"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "walk_score"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "view_yn"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "general_condition"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "building_class"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "market_class"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "market_rent"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "zoning_compliance"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "adjustment"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+name = "adjusted_price"
+hint = "Ratings and opinions are outside v1; leave this out."
+
+[[attribute]]
+applies_to = "sale"
+key = "sale.weighted_average_lease_term_months"
+value_type = "number"
+description = "Weighted average remaining lease term reported in months."
+example = 57
+
+[[attribute]]
+applies_to = "sale"
+key = "sale.sale_conditions"
+value_type = "text"
+description = "Factual terms or contingencies that governed the sale."
+example = "Court approval required"
+
+[[attribute]]
+applies_to = "sale"
+key = "sale.ground_rent_annual"
+value_type = "money"
+description = "Annual ground rent stated for the conveyed interest in the sale currency."
+example = "85000.00"
+
+[[attribute]]
+applies_to = "site"
+key = "site.flood_map_panel"
+value_type = "text"
+description = "Identifier of the flood map panel cited in the source."
+example = "13121C0128F"
+
+[[attribute]]
+applies_to = "site"
+key = "site.flood_map_date"
+value_type = "date"
+description = "Effective date of the cited flood map panel."
+example = "2024-06-11"
+
+[[attribute]]
+applies_to = "site"
+key = "site.maximum_floor_area_ratio"
+value_type = "number"
+description = "Maximum floor area ratio stated by the responsible authority."
+example = 2.5
+
+[[attribute]]
+applies_to = "site"
+key = "site.neighborhood_name"
+value_type = "text"
+description = "Neighborhood name as used in the source document."
+example = "Midtown Garden"
+
+[[attribute]]
+applies_to = "site"
+key = "site.drainage"
+value_type = "text"
+description = "Reported drainage infrastructure or physical drainage direction."
+example = "Storm drains along the south edge"
+
+[[attribute]]
+applies_to = "site"
+key = "site.primary_access"
+value_type = "text"
+description = "Physical means of primary access to the site."
+example = "Public road"
+
+[[attribute]]
+applies_to = "site"
+key = "site.street_type"
+value_type = "text"
+description = "Type of street providing access to the site."
+example = "Paved public street"
+
+[[attribute]]
+applies_to = "structure"
+key = "structure.basement_access"
+value_type = "text"
+description = "Reported route by which occupants enter the basement."
+example = "interior"
+
+[[attribute]]
+applies_to = "structure"
+key = "structure.townhouse_end_unit"
+value_type = "boolean"
+description = "Whether the townhouse is at the end of its attached row."
+example = true
+
+[[attribute]]
+applies_to = "structure"
+key = "structure.manufactured_home_width"
+value_type = "enum"
+description = "Number of sections across the manufactured home."
+example = "double_wide"
+allowed = ["single_wide", "double_wide", "triple_wide", "multi_section"]
+
+[[attribute]]
+applies_to = "lease"
+key = "lease.furnished"
+value_type = "boolean"
+description = "Whether furnishings are included under the terms of the lease."
+example = true
+
+[[attribute]]
+applies_to = "lease"
+key = "lease.utilities_included"
+value_type = "text"
+description = "Utilities paid for as part of the stated lease terms."
+example = "Water and trash collection"
+
+[[attribute]]
+applies_to = "lease"
+key = "lease.rent_control"
+value_type = "boolean"
+description = "Whether the source documents that rent control applies to the lease."
+example = true
+
+[[attribute]]
+applies_to = "lease"
+key = "lease.renewal_options"
+value_type = "text"
+description = "Renewal options as described by the lease source."
+example = "Two five-year options"
+
+[[attribute]]
+applies_to = "lease"
+key = "lease.percentage_rent"
+value_type = "percent"
+description = "Share of qualifying tenant receipts charged as percentage rent."
+example = 5.0
+
+[[attribute]]
+applies_to = "lease"
+key = "lease.structural_paid_by"
+value_type = "text"
+description = "Party responsible for structural costs under the lease."
+example = "landlord"
+
+[[attribute]]
+applies_to = "lease"
+key = "lease.management_paid_by"
+value_type = "text"
+description = "Party responsible for management costs under the lease."
+example = "tenant"
+
+[[attribute]]
+applies_to = "observation"
+key = "observation.special_assessments"
+value_type = "text"
+description = "Special assessments documented for the observed property."
+example = "Roof reserve levy adopted in 2024"
+
+[[attribute]]
+applies_to = "observation"
+key = "observation.native_american_lands"
+value_type = "boolean"
+description = "Whether the source reports the property as located on Native American lands."
+example = true
+
+[[attribute]]
+applies_to = "parcel"
+key = "parcel.tax_lot"
+value_type = "text"
+description = "Tax lot designation exactly as issued by the cadastral authority."
+example = "42"
+
+[[attribute]]
+applies_to = "parcel"
+key = "parcel.tax_block"
+value_type = "text"
+description = "Tax block designation exactly as issued by the cadastral authority."
+example = "B"
+
+[[attribute]]
+applies_to = "address"
+key = "address.postal_city"
+value_type = "text"
+description = "Postal authority\u2019s city name for mail delivery at this address."
+example = "Atlanta"
+
+[[attribute]]
+applies_to = "address"
+key = "address.township"
+value_type = "text"
+description = "Township or equivalent locality identified by the source."
+example = "Northfield Township"
+
+[[attribute]]
+applies_to = "address"
+key = "address.street_suffix_modifier"
+value_type = "text"
+description = "Modifier appearing with the street suffix in the address."
+example = "Extension"
+
+[[attribute]]
+applies_to = "observation"
+key = "observation.mls_area_major"
+value_type = "text"
+description = "Major area name from the listing service\u2019s geographic system."
+example = "Midtown"
+
+[[attribute]]
+applies_to = "observation"
+key = "observation.mls_area_minor"
+value_type = "text"
+description = "Minor area name from the listing service\u2019s geographic system."
+example = "Ansley Park"
+
+[[attribute]]
+applies_to = "lease"
+key = "lease.lease_term"
+value_type = "enum"
+description = "Reported lease term label when it cannot be expressed as a month count."
+example = "month_to_month"
+allowed = ["month_to_month", "weekly", "negotiable", "short_term_lease", "renewal_option", "none", "other"]
+
+[[feature]]
+subject = "property"
+category = "vehicle_storage"
+description = "Reported garage, carport or uncovered vehicle storage."
+codes = ["garage", "carport", "uncovered", "none"]
+
+[[feature]]
+subject = "site"
+category = "easement"
+description = "Documented rights of access or use affecting the site."
+codes = ["access", "drainage", "utility", "conservation", "none"]
+
+[[feature]]
+subject = "site"
+category = "restriction"
+description = "Recorded use or development restrictions affecting the site."
+codes = ["deed_restriction", "conservation", "historic", "none"]
+
+[[feature]]
+subject = "site"
+category = "hazard_zone"
+description = "Mapped hazard zone designation for the site."
+codes = ["flood", "wildfire", "seismic", "coastal", "none"]
+
+[[feature]]
+subject = "structure"
+category = "disaster_mitigation"
+description = "Reported physical mitigation improvements to a structure."
+codes = ["storm_shutters", "impact_windows", "seismic_retrofit", "ember_resistant_vents", "none"]
+
+[[feature]]
+subject = "structure"
+category = "measure"
+description = "Reported measurements outside the core area columns."
+codes = ["noncontinuous_finished_area", "dwelling_volume", "window_surface_area", "none"]
+
+[[feature]]
+subject = "structure"
+category = "renovation"
+description = "Documented renovation scope or completion."
+codes = ["roof", "kitchen", "bathroom", "whole_structure", "none"]
+
+[[feature]]
+subject = "space"
+category = "room"
+description = "Room types identified as discrete reported features."
+codes = ["bedroom", "bathroom", "kitchen", "living_room", "dining_room", "office", "none"]

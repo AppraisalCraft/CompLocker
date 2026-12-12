@@ -1,4 +1,6 @@
-# complocker v1 Implementation Plan — Part A: spike, schema and the pure core
+# CompLocker v1 Implementation Plan — Part A: spike, schema and the pure core
+
+> Checked checkpoints record the file list and suggested message. All commits are deferred until owner approval. Task 1 passed P1–P5, so Steps 5 and 6 do not apply. The Task 4A subset was generated and verified. Its commit is deferred.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -112,14 +114,14 @@ CREATE VIRTUAL TABLE probe_full_text USING fts5(reference UNINDEXED, body);
 | P5 | In a browser, a database opened on a persistent storage backend still holds its row after the page is reloaded. An in-memory pass does not count. |
 | F1–F5 | The same five with `--no-default-features --features fallback-stack` (refinery migration, rusqlite queries) |
 
-- [ ] **Step 1: Write the migration, `run_checks` for the Diesel stack, and `tests/native.rs`** (`diesel_checks_native`, `rusqlite_links_native`).
-- [ ] **Step 2: Run native** — `cd spikes/storage-wasm && cargo test --test native && cargo tree -i libsqlite3-sys`. Expected: 2 pass, one `libsqlite3-sys v0.38.2`.
-- [ ] **Step 3: Write `tests/web.rs`** with `wasm_bindgen_test::wasm_bindgen_test_configure!(run_in_browser);` at the top, and the same two tests on `:memory:`. Read the `sqlite-wasm-rs` 0.5.5 README for any initialisation call, and the `wasm-bindgen-test` guide's browser section for how the runner finds a driver.
-- [ ] **Step 4: Run in a browser** — `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner cargo test --target wasm32-unknown-unknown --test web`, pointing the runner at an installed driver. Record browser and driver versions. A run that did not open a browser does not count. No usable browser or driver: record P3 and P4 as NOT RUN and stop for the owner.
-- [ ] **Step 4a: Prove persistence (P5).** Read the `sqlite-wasm-rs` 0.5.5 README for its persistent storage backends (origin-private file system, IndexedDB) and which of them needs a worker. Add `persists_across_reload` to `tests/web.rs`: open a named, persistent database; count the rows in `probe`; insert one. Run it, reload the page in the same browser profile (or run the test a second time against the same profile), and require that the second run counts 1 row before inserting. Record in `RESULT.md` the backend used, whether it ran in a worker, and how the reload was done. If the driver gives every run a fresh profile, do the reload inside one run and say so.
+- [x] **Step 1: Write the migration, `run_checks` for the Diesel stack, and `tests/native.rs`** (`diesel_checks_native`, `rusqlite_links_native`).
+- [x] **Step 2: Run native** — `cd spikes/storage-wasm && cargo test --test native && cargo tree -i libsqlite3-sys`. Expected: 2 pass, one `libsqlite3-sys v0.38.2`.
+- [x] **Step 3: Write `tests/web.rs`** with `wasm_bindgen_test::wasm_bindgen_test_configure!(run_in_browser);` at the top, and the same two tests on `:memory:`. Read the `sqlite-wasm-rs` 0.5.5 README for any initialisation call, and the `wasm-bindgen-test` guide's browser section for how the runner finds a driver.
+- [x] **Step 4: Run in a browser** — `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner cargo test --target wasm32-unknown-unknown --test web`, pointing the runner at an installed driver. Record browser and driver versions. A run that did not open a browser does not count. No usable browser or driver: record P3 and P4 as NOT RUN and stop for the owner.
+- [x] **Step 4a: Prove persistence (P5).** Read the `sqlite-wasm-rs` 0.5.5 README for its persistent storage backends (origin-private file system, IndexedDB) and which of them needs a worker. Add `persists_across_reload` to `tests/web.rs`: open a named, persistent database; count the rows in `probe`; insert one. Run it, reload the page in the same browser profile (or run the test a second time against the same profile), and require that the second run counts 1 row before inserting. Record in `RESULT.md` the backend used, whether it ran in a worker, and how the reload was done. If the driver gives every run a fresh profile, do the reload inside one run and say so.
 - [ ] **Step 5: If P3 or P4 fails, isolate.** Remove `rusqlite` and its test from the wasm target, set `sqlite-wasm-rs = "=0.6.3"`, rerun Step 4, and record whether Diesel alone works.
 - [ ] **Step 6: If P3, P4 or P5 failed, prove the fallback.** Implement `run_checks` for the fallback stack and run Steps 2, 4 and 4a with `--no-default-features --features fallback-stack`. Record F1–F5.
-- [ ] **Step 7: Write `RESULT.md` and apply the gate.**
+- [x] **Step 7: Write `RESULT.md` and apply the gate.**
 
 **Decision gate.**
 - P1–P5 pass: continue with Diesel.
@@ -133,7 +135,7 @@ CREATE VIRTUAL TABLE probe_full_text USING fts5(reference UNINDEXED, body);
 | 7–13 (Part B) | Repositories use hand-written SQL with the same public signatures; row structs are mapped by hand. |
 | 3–6, 14, Part C | Unchanged. |
 
-- [ ] **Step 8: Checkpoint** — Stage: `spikes/storage-wasm/`. Message: `chore: add storage stack spike for native and wasm`
+- [x] **Step 8: Checkpoint** — Stage: `spikes/storage-wasm/`. Message: `chore: add storage stack spike for native and wasm`
 
 ---
 
@@ -177,7 +179,7 @@ CREATE VIRTUAL TABLE search_full_text USING fts5(record_reference UNINDEXED, loc
 
 `diesel.toml`: `file = "crates/complocker-store/src/schema.rs"`, `sqlite_integer_primary_key_is_bigint = true`, and a filter excluding `search_full_text` and its shadow tables.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn migrations_create_expected_tables() { /* 37 replicated + 3 local ordinary tables, plus search_full_text */ }
@@ -212,11 +214,11 @@ fn banned_words(text: &str) -> Vec<String>;
 
 `schema_rejects_known_bad_rows` asserts a database error for each: a sale with a nonexistent `listing_id`; `price_basis = 'portfolio_unallocated'` with no portfolio; `attributes = 'null'`; `currency = 'usd'`; `site_state.lot_size_area = -1`; a `lot_size_area_unit` with no `lot_size_area`; a lease whose `space_id` belongs to another property (fails at COMMIT); a listing `asking_rent_maximum` with no `asking_rent`; an observation `association_fee` with no frequency; a lease `effective_rent` with no `rent_basis`; a `frontage_length_unit` of `furlongs`; a `site_state.lot_size_area` with no `lot_size_area_unit`; a `lot_size_area_unit` of `yards`; a second live `site_state` for one observation; a `lease_term` with neither `from_date` nor `from_month`; a lease `rent` with no `rent_basis`; a `feature` with `subject_kind = 'site'` and a `subject_id`; `property.merged_into_id = id`; `source_record.byte_length = -1`; a `sale.special_listing_conditions` that is not a JSON array; a `listing.standard_status` of `sold`. It also asserts that re-adding a `site_state` after soft-deleting the first succeeds.
 
-- [ ] **Step 2: Run to verify failure** — `cargo test -p complocker-store --test migration`; expected: does not compile.
-- [ ] **Step 3: Create the workspace, copy the DDL, write both `down.sql` files, add `MIGRATIONS`**
-- [ ] **Step 4: Generate `schema.rs`** — `diesel migration run --database-url <scratch>/dev.db --migration-dir migrations/sqlite && diesel print-schema --database-url <scratch>/dev.db > crates/complocker-store/src/schema.rs`. Check that `sale.id` is `Text` (not `Nullable<Text>`), `sale.close_price` is `Nullable<BigInt>`, `site_state.lot_size_area` is `Nullable<Double>`, `property_address.is_primary` is `Bool`.
-- [ ] **Step 5: Run tests** — expected: 7 pass. Then `cargo check --target wasm32-unknown-unknown -p complocker-store`.
-- [ ] **Step 6: Checkpoint** — Stage: `Cargo.toml rust-toolchain.toml diesel.toml migrations/ crates/`. Message: `feat: add workspace and initial migrations`
+- [x] **Step 2: Run to verify failure** — `cargo test -p complocker-store --test migration`; expected: does not compile.
+- [x] **Step 3: Create the workspace, copy the DDL, write both `down.sql` files, add `MIGRATIONS`**
+- [x] **Step 4: Generate `schema.rs`** — `diesel migration run --database-url <scratch>/dev.db --migration-dir migrations/sqlite && diesel print-schema --database-url <scratch>/dev.db > crates/complocker-store/src/schema.rs`. Check that `sale.id` is `Text` (not `Nullable<Text>`), `sale.close_price` is `Nullable<BigInt>`, `site_state.lot_size_area` is `Nullable<Double>`, `property_address.is_primary` is `Bool`.
+- [x] **Step 5: Run tests** — expected: 7 pass. Then `cargo check --target wasm32-unknown-unknown -p complocker-store`.
+- [x] **Step 6: Checkpoint** — Stage: `Cargo.toml rust-toolchain.toml diesel.toml migrations/ crates/`. Message: `feat: add workspace and initial migrations`
 
 ---
 
@@ -273,7 +275,7 @@ pub struct Problem { pub code: ProblemCode, pub path: String, pub message: Strin
 
 `Money`, `Currency`, `Area`, `Length` and `PartialDate` implement `schemars::JsonSchema` by hand, each adding an extension key `x-kind` (`money`, `currency`, `area`, `length`, `partial_date`) that Task 5's validator reads.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn derived_ids_are_stable_and_distinct() {
@@ -320,8 +322,8 @@ pub struct Problem { pub code: ProblemCode, pub path: String, pub message: Strin
 #[test] fn wire_types_round_trip_through_serde() { /* Money <-> "24.375"; Area <-> {"value":1850.0,"unit":"square_feet"}; PartialDate <-> "2021-Q2" */ }
 ```
 
-- [ ] **Step 2: Run to verify failure** — `cargo test -p complocker-core`.
-- [ ] **Step 3: Implement.** The parts the tests do not determine:
+- [x] **Step 2: Run to verify failure** — `cargo test -p complocker-core`.
+- [x] **Step 3: Implement.** The parts the tests do not determine:
 
 ```rust
 // id.rs
@@ -350,8 +352,8 @@ pub fn derived(parent: &Id, kind: &str, locator: &str, role: &str) -> Id {
 //   Anything else -> InvalidValue, expected "YYYY-MM-DD, YYYY-MM, YYYY-Qn or YYYY".
 ```
 
-- [ ] **Step 4: Run tests** — expected: all pass. Then `cargo check -p complocker-core --target wasm32-unknown-unknown`.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-core/`. Message: `feat: add core ids, money, units and dates`
+- [x] **Step 4: Run tests** — expected: all pass. Then `cargo check -p complocker-core --target wasm32-unknown-unknown`.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-core/`. Message: `feat: add core ids, money, units and dates`
 
 ---
 
@@ -388,7 +390,7 @@ pub fn haversine_meters(from_latitude: f64, from_longitude: f64, to_latitude: f6
 pub fn rank(hits: Vec<Hit>) -> Vec<(Id, MatchReason, Confidence, Option<f64>)>;
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn address_variants_share_keys() {
@@ -419,8 +421,8 @@ pub fn rank(hits: Vec<Hit>) -> Vec<(Id, MatchReason, Confidence, Option<f64>)>;
 #[test] fn haversine_matches_known_distance() { /* (33.7866,-84.3832) to (33.7870,-84.3832) ≈ 44.5 m ± 0.5 */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement.**
 
 ```rust
 // address_keys (scheme "simple-v2")
@@ -443,8 +445,8 @@ pub fn rank(hits: Vec<Hit>) -> Vec<(Id, MatchReason, Confidence, Option<f64>)>;
 //    Address -> Medium; AddressStreetOnly, Name, Nearby -> Low. Order by confidence, reason, then distance.
 ```
 
-- [ ] **Step 4: Run tests** — expected: 7 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-core/src/address.rs crates/complocker-core/src/matching.rs crates/complocker-core/src/lib.rs`. Message: `feat: add address keys and match ranking`
+- [x] **Step 4: Run tests** — expected: 7 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-core/src/address.rs crates/complocker-core/src/matching.rs crates/complocker-core/src/lib.rs`. Message: `feat: add address keys and match ranking`
 
 ---
 
@@ -513,7 +515,7 @@ pub const NOTICE: &str;                                             // the discl
 - `[property_type]`: which values mean a lease record.
 - `[fee_frequency]`: months per key.
 
-`NOTICE.md` states that the subset is derived from RESO material under the RESO EULA (linked: `https://www.reso.org/eula/`), that it is not covered by this project's Elastic License 2.0, and carries the disclaimer from spec §5.9 word for word. This task also creates `README.md` at the repository root (one paragraph on what complocker is, then the same disclaimer paragraph, word for word).
+`NOTICE.md` states that the subset is derived from RESO material under the RESO EULA (linked: `https://www.reso.org/eula/`), that it is not covered by this project's Elastic License 2.0, and carries the disclaimer from spec §5.9 word for word. This task also creates `README.md` at the repository root (one paragraph on what CompLocker is, then the same disclaimer paragraph, word for word).
 
 Behaviour fixed here:
 
@@ -539,7 +541,7 @@ Behaviour fixed here:
 // dropped; with context Unknown all are returned, each carrying its `when`.
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn snake_follows_the_three_rules() {
@@ -616,11 +618,11 @@ Behaviour fixed here:
 #[test] #[ignore] fn regeneration_is_stable() { /* needs the network: gen-standards twice -> no diff */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Write `routing.toml`, `snake` and the generator; run `cargo xtask gen-standards`; commit the subset it writes.** If the fetch is not possible, stop for the owner; do not hand-write the subset.
-- [ ] **Step 4: Write the rest of `data_dictionary.rs` and `NOTICE.md`**
-- [ ] **Step 5: Run tests** — expected: 17 pass, 1 ignored. `cargo check -p complocker-core --target wasm32-unknown-unknown`.
-- [ ] **Step 6: Checkpoint** — Stage: `xtask/ .cargo/config.toml .gitignore README.md registry/standards/ crates/complocker-core/src/data_dictionary.rs crates/complocker-core/src/lib.rs Cargo.toml`. Message: `feat: add data dictionary subset and vocabulary`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Write `routing.toml`, `snake` and the generator; run `cargo xtask gen-standards`; commit the subset it writes.** If the fetch is not possible, stop for the owner; do not hand-write the subset.
+- [x] **Step 4: Write the rest of `data_dictionary.rs` and `NOTICE.md`**
+- [x] **Step 5: Run tests** — expected: 17 pass, 1 ignored. `cargo check -p complocker-core --target wasm32-unknown-unknown`.
+- [x] **Step 6: Checkpoint** — Stage: `xtask/ .cargo/config.toml .gitignore README.md registry/standards/ crates/complocker-core/src/data_dictionary.rs crates/complocker-core/src/lib.rs Cargo.toml`. Message: `feat: add data dictionary subset and vocabulary`
 
 ---
 
@@ -677,7 +679,7 @@ pub struct ObservationInput { property_id, source, as_of_date: Option<PartialDat
 pub struct StructureInput { kind, label, ordinal /* default 1 */, valid_from_date: Option<PartialDate>,
     valid_to_date: Option<PartialDate>, <structure_state fields>, features, attributes }
 pub struct SpaceInput { identifier, kind, structure_ordinal, valid_from_date, valid_to_date, <space_state fields>, features, attributes }
-pub struct SiteInput { <site_state fields>, attributes }
+pub struct SiteInput { <site_state fields>, features: Vec<FeatureInput>, attributes }
 pub struct FeatureInput { category, code, count, quantity, unit, year, detail }
 // input/evidence.rs
 pub struct NewSale { ..., components: Option<Vec<SaleComponentInput>>, portfolio: Option<PortfolioInput>,
@@ -750,7 +752,7 @@ Validator rules. `validate` walks the value against the generated schema and rep
 - A property that is not in the schema but resolves through `resolve_label` to a field of this kind gets an `UnknownField` hint naming that field. On a lease, `close_price` gets the hint "On a lease record the dictionary's ClosePrice is the rent. Use rent."
 - `parse` runs `validate`, replaces each lookup value with its normalized key, deserializes, then runs `check()`. Notes are returned beside the value. A serde failure after a clean `validate` is a bug in the schema walker; it is reported as `InvalidValue` at the record path with serde's message.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn every_field_is_documented() {
@@ -805,10 +807,10 @@ Validator rules. `validate` walks the value against the generated schema and rep
 #[test] fn every_route_targets_a_real_field() { /* each routing.toml target is a FieldDocumentation path of its kind; FieldDocumentation for sale.close_price has data_dictionary_field "ClosePrice" */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Write the input structs, `catalog.rs`, `validate.rs` and `registry/catalog.toml`**
-- [ ] **Step 4: Run tests** — expected: 15 pass; `cargo check -p complocker-core --target wasm32-unknown-unknown`.
-- [ ] **Step 5: Checkpoint** — Stage: `registry/ crates/complocker-core/`. Message: `feat: add typed record inputs, catalog and validator`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Write the input structs, `catalog.rs`, `validate.rs` and `registry/catalog.toml`**
+- [x] **Step 4: Run tests** — expected: 15 pass; `cargo check -p complocker-core --target wasm32-unknown-unknown`.
+- [x] **Step 5: Checkpoint** — Stage: `registry/ crates/complocker-core/`. Message: `feat: add typed record inputs, catalog and validator`
 
 ---
 
@@ -860,7 +862,7 @@ pub fn sale_metrics(facts: &SaleFacts) -> serde_json::Map<String, serde_json::Va
 pub fn lease_metrics(facts: &LeaseFacts) -> serde_json::Map<String, serde_json::Value>;
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 // resolver — each builds a ResolveInput by hand
@@ -924,8 +926,8 @@ pub fn lease_metrics(facts: &LeaseFacts) -> serde_json::Map<String, serde_json::
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement**
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement**
 
 ```rust
 pub fn resolve(input: &ResolveInput) -> ResolvedState {
@@ -990,8 +992,8 @@ pub fn resolve(input: &ResolveInput) -> ResolvedState {
 //   Tenant improvement allowances are not deducted; the reply carries `"net_effective_rent_basis": "free_rent_only"` beside the figure.
 ```
 
-- [ ] **Step 4: Run tests** — expected: 19 pass. Then `cargo test -p complocker-core` and the wasm check.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-core/src/resolver.rs crates/complocker-core/src/derived.rs crates/complocker-core/src/lib.rs`. Message: `feat: add state resolver and derived metrics`
+- [x] **Step 4: Run tests** — expected: 19 pass. Then `cargo test -p complocker-core` and the wasm check.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-core/src/resolver.rs crates/complocker-core/src/derived.rs crates/complocker-core/src/lib.rs`. Message: `feat: add state resolver and derived metrics`
 
 ---
 

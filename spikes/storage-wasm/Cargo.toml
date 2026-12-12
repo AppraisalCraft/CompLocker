@@ -1,0 +1,32 @@
+[package]
+name = "storage-wasm"
+version = "0.1.0"
+edition = "2024"
+license-file = "../../LICENSE"
+
+[workspace]
+
+[features]
+default = ["diesel-stack"]
+diesel-stack = ["dep:diesel", "dep:diesel_migrations"]
+fallback-stack = ["dep:refinery"]
+
+[dependencies]
+diesel = { version = "=2.4.1", optional = true, features = ["sqlite", "returning_clauses_for_sqlite_3_35", "64-column-tables"] }
+diesel_migrations = { version = "=2.4.0", optional = true }
+jiff = "1.1"
+refinery = { version = "0.10", optional = true, default-features = false, features = ["rusqlite"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+libsqlite3-sys = { version = "=0.38.2", features = ["bundled"] }
+rusqlite = { version = "=0.40.2", features = ["bundled"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+jiff = { version = "1.1", features = ["js"] }
+rusqlite = { version = "=0.40.2", default-features = false, features = ["ffi-sqlite-wasm-rs"] }
+sqlite-wasm-rs = "=0.5.5"
+
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+sqlite-wasm-vfs = "=0.2.0"
+wasm-bindgen-test = "=0.3.80"
+web-sys = { version = "0.3", features = ["Storage", "Window"] }

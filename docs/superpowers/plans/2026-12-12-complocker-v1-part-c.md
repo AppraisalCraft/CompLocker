@@ -1,4 +1,6 @@
-# complocker v1 Implementation Plan — Part C: MCP server and end-to-end test
+# CompLocker v1 Implementation Plan — Part C: MCP server and end-to-end test
+
+> Checked checkpoints record the file list and suggested message. All commits are deferred until owner approval.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -120,7 +122,7 @@ Behaviour fixed here:
 - `describe_fields` takes `{"kind"}` and returns `{"kind", "fields": [FieldDocumentation...], "attributes": [...], "features": [...], "example": <Catalog::example>, "schema": <Catalog::schema>}`. An unknown kind returns `invalid_value` at `kind` with the kinds as `expected`. Each field carries `data_dictionary_field` and `fit` where it has a data-dictionary counterpart, and a lookup field lists `values` as `{value, dictionary_value}`.
 - `get_settings` returns `Settings { mcp_enabled, rest_enabled, writes, tools }`, on the wire `{"mcp_enabled", "rest_enabled", "writes", "tools": {"<name>": bool}}`. `Locker::set_setting` accepts exactly the keys `mcp.enabled`, `rest.enabled`, `remote.writes` and `remote.tool.<name>` for a name in `TOOLS`; anything else is `invalid_value`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn typed_method_and_dispatcher_agree() {
@@ -150,10 +152,10 @@ Behaviour fixed here:
 }
 ```
 
-- [ ] **Step 2: Run to verify failure** — `cargo test -p complocker --test discovery`
-- [ ] **Step 3: Implement.** Tools not yet built return `not_found` until their task.
-- [ ] **Step 4: Run tests** — expected: 7 pass. `cargo check -p complocker --target wasm32-unknown-unknown`.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/ Cargo.toml`. Message: `feat: add tool contract, dispatcher and discovery tools`
+- [x] **Step 2: Run to verify failure** — `cargo test -p complocker --test discovery`
+- [x] **Step 3: Implement.** Tools not yet built return `not_found` until their task.
+- [x] **Step 4: Run tests** — expected: 7 pass. `cargo check -p complocker --target wasm32-unknown-unknown`.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/ Cargo.toml`. Message: `feat: add tool contract, dispatcher and discovery tools`
 
 ---
 
@@ -180,7 +182,7 @@ Behaviour fixed here:
 - `upsert_property` without `property_id` runs `find_property` on its own hints. With any candidate, of any reason, and no `confirm_new: true`, it writes nothing and returns `is_error: true` with one `property_ambiguous` problem whose `received` is the candidate list and whose hint is "Pass the property_id of the right candidate to the record tools, or repeat with confirm_new: true if this is a different property. Ask the user when unsure."
 - `record_observation` is one record through the Part B batch path with an empty path prefix: its arguments are the observation itself, so a problem path is the field path (`site.lot_size_area.unit`).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn registering_the_same_document_twice_returns_one_id() { /* sha256 given: created, then already_registered, same id */ }
@@ -210,10 +212,10 @@ Behaviour fixed here:
 #[test] fn writes_are_attributed_to_the_named_client() { /* Caller (Mcp, "mcp:example-agent") -> created_by actor "mcp:example-agent", kind 'mcp' */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement and register the four tools**
-- [ ] **Step 4: Run tests** — expected: 11 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/property.rs`. Message: `feat: add MCP source and property tools`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement and register the four tools**
+- [x] **Step 4: Run tests** — expected: 11 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/property.rs`. Message: `feat: add MCP source and property tools`
 
 ---
 
@@ -229,7 +231,7 @@ Behaviour fixed here:
 
 Reply: `{"results": [{"index", "client_reference", "status", "id", "revision", "cited", "review_reset", "problems"}], "summary": {"created", "updated", "skipped_duplicate", "valid", "rejected"}, "next": "<one sentence>"}`. `status` is `created`, `updated`, `skipped_duplicate`, `valid` or `rejected`. A batch that ran is never an error reply: `is_error` is `false` whatever the number of rejected records, because each record carries its own result. `is_error` is `true` only when the call itself could not run (malformed arguments, more than the maximum batch, a disabled tool); its problems are then at the top level of the body. `next` reads "Fix the rejected records using each problem's path, expected and hint, then send only those again." when any are rejected, otherwise "Tell the user what was added; records stay unverified until they review them."
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn records_a_sale_as_stated_in_the_document() {
@@ -264,10 +266,10 @@ Reply: `{"results": [{"index", "client_reference", "status", "id", "revision", "
 #[test] fn malformed_batch_is_an_error_reply() { /* records not an array -> is_error true, top-level problems[0] invalid_value at "records" */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement `record_tool` and register `record_sales`**
-- [ ] **Step 4: Run tests** — expected: 11 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/record_sales.rs`. Message: `feat: add record_sales MCP tool`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement `record_tool` and register `record_sales`**
+- [x] **Step 4: Run tests** — expected: 11 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/record_sales.rs`. Message: `feat: add record_sales MCP tool`
 
 ---
 
@@ -281,7 +283,7 @@ Reply: `{"results": [{"index", "client_reference", "status", "id", "revision", "
 - Consumes: `record_tool`.
 - Produces: tools `record_leases`, `record_listings`, `record_rent_observations`, `record_operating_statements`, `record_transfers`, `record_assessments`: `record_tool` with the kind, a description and the generated schema.
 
-- [ ] **Step 1: Write the failing tests** (a happy path and a kind-specific rejection each)
+- [x] **Step 1: Write the failing tests** (a happy path and a kind-specific rejection each)
 
 ```rust
 #[test] fn lease_stores_suite_rate_area_and_terms() {
@@ -303,10 +305,10 @@ Reply: `{"results": [{"index", "client_reference", "status", "id", "revision", "
 #[test] fn assessment_by_parcel_id() { /* parcel_id from upsert_property, tax_year 2025, assessed_total "9800000.00", tax "151900.00" -> created; neither id -> missing_required at "records[0].property_id" */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Register the six tools.** A gap these tests expose is fixed in `complocker-core` (input struct) or `complocker-store`, never in the tool.
-- [ ] **Step 4: Run tests** — expected: 11 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/record_kinds.rs` and any touched core or store files. Message: `feat: add remaining MCP record tools`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Register the six tools.** A gap these tests expose is fixed in `complocker-core` (input struct) or `complocker-store`, never in the tool.
+- [x] **Step 4: Run tests** — expected: 11 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/record_kinds.rs` and any touched core or store files. Message: `feat: add remaining MCP record tools`
 
 ---
 
@@ -323,14 +325,14 @@ Reply: `{"results": [{"index", "client_reference", "status", "id", "revision", "
 | Tool | Arguments | Reply |
 |---|---|---|
 | `get_record` | `kind`, `id` | The record in the shape the write tools accept, plus `id`, `revision`, `review_status`, `observation_id`, `derived` |
-| `search_records` | The `SearchQuery` fields: `kind`, `property_id`, `date_from`, `date_to`, `include_undated`, `currency`, `amount_minimum`, `amount_maximum`, `amount_basis`, `amount_period`, `building_area_minimum`, `building_area_maximum`, `near` `{latitude, longitude, radius_meters}`, `text`, `exact_state_only`, `limit` (default 25, maximum 100) | `{"records": [...], "count"}` |
+| `search_records` | The `SearchQuery` fields: `kind`, `property_id`, `standard_status`, `date_from`, `date_to`, `include_undated`, `currency`, `amount_minimum`, `amount_maximum`, `amount_basis`, `amount_period`, `building_area_minimum`, `building_area_maximum`, `land_area_minimum`, `land_area_maximum`, `per_area_unit`, `near` `{latitude, longitude, radius_meters}`, `text`, `exact_state_only`, `limit` (default 25, maximum 100) | `{"records": [...], "count"}` |
 | `update_record` | `kind`, `id`, `revision`, `patch`, `reset_review` | `{"id", "revision", "review_reset"}` |
 | `retract_record` | `kind`, `id` | `{"id", "status": "retracted"}` |
 | `list_unverified` | `source_record_id`, `session` (`"current"`), `limit` | `{"records": [...], "count"}` |
 
 `session: "current"` filters to rows created by this caller's actor at or after `Caller::started_at`. `Locker::list_unverified` resolves it (Part B Task 14); the dispatcher only passes the argument through.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 // maintain.rs
@@ -368,10 +370,10 @@ Reply: `{"results": [{"index", "client_reference", "status", "id", "revision", "
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement and register the five tools**
-- [ ] **Step 4: Run tests** — expected: 12 pass. 19 tools are registered; Task 19A adds the last and writes the contract snapshot.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/`. Message: `feat: add MCP read and maintenance tools`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement and register the five tools**
+- [x] **Step 4: Run tests** — expected: 12 pass. 19 tools are registered; Task 19A adds the last and writes the contract snapshot.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/`. Message: `feat: add MCP read and maintenance tools`
 
 ---
 
@@ -396,7 +398,7 @@ Reply: `{"mappings": [{"header", "matches": [{"tool", "kind", "field", "transfor
 - With no record type, a heading whose meaning depends on it returns every match, each with its `when`.
 - A heading that resolves to nothing is listed in `unmatched`; it is not an error.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn dictionary_names_and_synonyms_map_to_fields() {
@@ -446,10 +448,10 @@ Reply: `{"mappings": [{"header", "matches": [{"tool", "kind", "field", "transfor
 #[test] fn contract_names_pass_the_abbreviation_lint() { /* `banned_words` moves from the store test into `complocker_core::naming` so both tests share it; every tool name and every property name in every input and reply schema, through Part A Task 2's banned_words -> empty */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement and register the tool** (20 tools in all). The tool holds no mapping of its own; a missing mapping is fixed in `routing.toml`.
-- [ ] **Step 4: Run tests** — expected: 8 pass, and 4 more in `tests/contract.rs`.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/contract/ crates/complocker/tests/map_source_fields.rs crates/complocker/tests/contract.rs fixtures/mls/residential-export.expected-mapping.json`. Message: `feat: add map_source_fields MCP tool`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement and register the tool** (20 tools in all). The tool holds no mapping of its own; a missing mapping is fixed in `routing.toml`.
+- [x] **Step 4: Run tests** — expected: 8 pass, and 4 more in `tests/contract.rs`.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/contract/ crates/complocker/tests/map_source_fields.rs crates/complocker/tests/contract.rs fixtures/mls/residential-export.expected-mapping.json`. Message: `feat: add map_source_fields MCP tool`
 
 **`fixtures/mls/residential-export.expected-mapping.json`** (hand-written; the reply is what the routing file must produce. When a route changes on purpose, edit this file in the same commit):
 
@@ -537,8 +539,8 @@ Behaviour fixed here:
 - HTTP checks, in order: `Host` must be `127.0.0.1:<port>`, `localhost:<port>` or `[::1]:<port>` (else 403); `Authorization` must be `Bearer <token>`, compared in constant time (else 401); an `Origin` header, when present, must parse to scheme `http` with one of those three hosts and that port (else 403). A request with no `Origin` is allowed.
 - In stdio mode nothing but protocol messages goes to stdout; logs go to stderr.
 
-- [ ] **Step 1: Read the `rmcp` docs and note the names in `server.rs`**
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 1: Read the `rmcp` docs and note the names in `server.rs`**
+- [x] **Step 2: Write the failing tests**
 
 ```rust
 // mcp_stdio.rs — spawns `complocker --database <temporary_path> mcp`, speaks newline-delimited JSON-RPC
@@ -562,10 +564,10 @@ Behaviour fixed here:
 }
 ```
 
-- [ ] **Step 3: Run to verify failure**
-- [ ] **Step 4: Implement `mcp.rs`, `server.rs` and the CLI subcommands**
-- [ ] **Step 5: Run tests** — expected: 5 pass. Then `cargo test --workspace`. Feature check: `cargo check -p complocker` (no features) and `cargo check -p complocker --features mcp`.
-- [ ] **Step 6: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/http.rs crates/complocker-cli/`. Message: `feat: serve MCP over stdio and loopback HTTP`
+- [x] **Step 3: Run to verify failure**
+- [x] **Step 4: Implement `mcp.rs`, `server.rs` and the CLI subcommands**
+- [x] **Step 5: Run tests** — expected: 5 pass. Then `cargo test --workspace`. Feature check: `cargo check -p complocker` (no features) and `cargo check -p complocker --features mcp`.
+- [x] **Step 6: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/http.rs crates/complocker-cli/`. Message: `feat: serve MCP over stdio and loopback HTTP`
 
 ---
 
@@ -655,7 +657,7 @@ Expected counts, derived from the table (sales first, then listings, then leases
 | `record_leases`, 4 rows (16, 17, 18, 26) | 3 | | 1 (row 18, `unit_required`) | |
 | Evidence records created | 13 sales, 7 listings, 3 leases = 23 | 2 | 2 not fixable from the export (rows 15, 18) | 13 inline observations: 36 records in all |
 
-- [ ] **Step 1: Write the fixture tests**
+- [x] **Step 1: Write the fixture tests**
 
 ```rust
 #[test] fn pdf_fixture_is_a_pdf_and_matches_the_golden_text() {
@@ -670,7 +672,7 @@ Expected counts, derived from the table (sales first, then listings, then leases
 #[test] #[ignore] fn regenerate_residential_export_csv() { /* writes write_residential_export to fixtures/mls/residential-export.csv */ }
 ```
 
-- [ ] **Step 2: Write the scenario**
+- [x] **Step 2: Write the scenario**
 
 ```rust
 #[test] fn agent_extracts_sales_and_leases_and_recovers_from_mistakes() {
@@ -725,7 +727,10 @@ Expected counts, derived from the table (sales first, then listings, then leases
     //    source_name:"Simulated MLS export"} -> S, status "created"
     // 2. map_source_fields{headers: the 26 header cells} -> reply equals the golden file's reply (Task 19A); "Open House Flag" is in unmatched
     //    and is never sent; "View" is not_a_fact. A second call with property_type "Residential Lease" gives one match for ClosePrice (lease, rent).
-    // 3. For each of the 25 rows: find_property{address}. Rows 5 and 21 return 1 candidate each, every other row 0 (23 rows).
+    // 3. For each of the 25 rows, call find_property with the full address. For condominiums also supply
+    //    the building label from the street address as name on lookup and creation. Unit is part of the street key,
+    //    so row 21 alone has no address match and finds row 7 by name at low confidence.
+    //    Rows 5 and 21 return 1 candidate each, every other row 0 (23 rows).
     //    Row 5's candidate has reason "address" and is the property created for row 2: row 5 reuses it, nothing is created.
     //    Rows are handled in order. upsert_property for each of the 23 rows with 0 candidates -> 23 "created".
     //    Rows 2 and 3 pass parcel {jurisdiction_code:"US-GA/99999", parcel_number}.
@@ -780,10 +785,10 @@ Expected counts, derived from the table (sales first, then listings, then leases
 }
 ```
 
-- [ ] **Step 3: Run to verify failure** — `cargo test -p complocker-cli --test end_to_end_agent`; expected once green: 4 pass, 2 ignored (`regenerate_sale_comparables_pdf`, `regenerate_residential_export_csv`)
-- [ ] **Step 4: Write the support code, generate and commit the PDF and the CSV (`cargo test -p complocker-cli --test end_to_end_agent -- --ignored`), make all four tests pass.** If a step fails because a problem does not carry enough for the script to correct itself, the fix belongs in the validator's `expected` or `hint` text (Part A Task 5), not in the script.
-- [ ] **Step 5: Run the whole workspace** — `cargo test --workspace`; expected: all pass.
-- [ ] **Step 6: Checkpoint** — Stage: `crates/complocker-cli/tests/ crates/complocker-cli/Cargo.toml fixtures/mls/residential-export.csv`. Message: `test: add scripted agent end-to-end test`
+- [x] **Step 3: Run to verify failure** — `cargo test -p complocker-cli --test end_to_end_agent`; expected once green: 4 pass, 2 ignored (`regenerate_sale_comparables_pdf`, `regenerate_residential_export_csv`)
+- [x] **Step 4: Write the support code, generate and commit the PDF and the CSV (`cargo test -p complocker-cli --test end_to_end_agent -- --ignored`), make all four tests pass.** If a step fails because a problem does not carry enough for the script to correct itself, the fix belongs in the validator's `expected` or `hint` text (Part A Task 5), not in the script.
+- [x] **Step 5: Run the whole workspace** — `cargo test --workspace`; expected: all pass.
+- [x] **Step 6: Checkpoint** — Stage: `crates/complocker-cli/tests/ crates/complocker-cli/Cargo.toml fixtures/mls/residential-export.csv`. Message: `test: add scripted agent end-to-end test`
 
 ---
 

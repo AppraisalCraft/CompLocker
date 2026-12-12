@@ -1,0 +1,23 @@
+[package]
+name = "complocker-cli"
+version = "0.1.0"
+edition = "2024"
+license-file = "../../LICENSE"
+
+[[bin]]
+name = "complocker"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+complocker = { path = "../complocker", features = ["mcp", "rest"] }
+anyhow = "1"
+serde_json = "1.0"
+tokio = { version = "1.54", features = ["rt"] }
+
+[dev-dependencies]
+complocker-store = { path = "../complocker-store", features = ["test-support"] }
+tempfile = "3"
+csv = "1.4.0"
+pdf-extract = "0.12.1"
+sha2 = "0.11"

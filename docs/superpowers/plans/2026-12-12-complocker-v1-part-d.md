@@ -1,4 +1,6 @@
-# complocker v1 Implementation Plan — Part D: REST, OpenAPI and the finished public library
+# CompLocker v1 Implementation Plan — Part D: REST, OpenAPI and the finished public library
+
+> Checked checkpoints record the file list and suggested message. All commits are deferred until owner approval.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -87,7 +89,7 @@ Behaviour fixed here:
 
 - A body that is not JSON, or not an object, answers 400 with `{"problems": [{"code": "invalid_value", "path": "", ...}]}`. An unknown `/v1` path answers 404 with code `not_found` at path `tool`. A refused request (token missing or wrong: 401; `Host` or `Origin` refused: 403) answers `{"problems": [{"code": "unauthorized", "path": "", "message": "...", "hint": "Send the bearer token from the same machine."}]}`, and a database failure answers 500 with code `internal`. Every failure, before or after a tool runs, has that one body shape. The MCP adapter uses the same two codes.
 
-- [ ] **Step 1: Write the failing tests** (requests go straight to the router with `tower::ServiceExt::oneshot`; no socket)
+- [x] **Step 1: Write the failing tests** (requests go straight to the router with `tower::ServiceExt::oneshot`; no socket)
 
 ```rust
 #[test] fn every_tool_has_exactly_one_route() {
@@ -128,10 +130,10 @@ Behaviour fixed here:
 }
 ```
 
-- [ ] **Step 2: Run to verify failure** — `cargo test -p complocker --features rest --test rest`
-- [ ] **Step 3: Implement `rest.rs`; add `Route` to every entry of `TOOLS`; mount `/v1` in `server::router`**
-- [ ] **Step 4: Run tests** — expected: 7 pass. Regenerate the contract snapshot (it now records each route) and raise nothing: the contract is still 1.0 until first release.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/`. Message: `feat: add REST routes over the dispatcher`
+- [x] **Step 2: Run to verify failure** — `cargo test -p complocker --features rest --test rest`
+- [x] **Step 3: Implement `rest.rs`; add `Route` to every entry of `TOOLS`; mount `/v1` in `server::router`**
+- [x] **Step 4: Run tests** — expected: 7 pass. Regenerate the contract snapshot (it now records each route) and raise nothing: the contract is still 1.0 until first release.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/`. Message: `feat: add REST routes over the dispatcher`
 
 ---
 
@@ -153,14 +155,14 @@ pub fn openapi(tools: &[ToolSpec]) -> serde_json::Value;       // also served at
 ```
 
 Behaviour fixed here:
-- Before writing code, read `https://docs.rs/schemars/1.2.3` for the generator settings that choose the JSON Schema 2020-12 dialect and the path shared definitions are written under. Use one generator for the whole document with definitions under `#/components/schemas/`. If the setting does not exist, move `$defs` and rewrite the `$ref` strings in `openapi`, and note that in `rest.rs`.
-- The document: `openapi: "3.1.0"`; `info.title: "complocker"`; `info.version: CONTRACT_VERSION`; `info.description` contains `data_dictionary::NOTICE`; no `servers` entry (the caller knows the port).
+- Before writing code, read `https://docs.rs/schemars/1.2.3` for the generator settings that choose the JSON Schema 2020-12 dialect and the path shared definitions are written under. Use one shared serialization generator for replies and components, reusing the standalone deserialization schemas for requests because the generator fixes the contract at creation. Place definitions under `#/components/schemas/`. If the setting does not exist, move `$defs` and rewrite the `$ref` strings in `openapi`, and note that in `rest.rs`.
+- The document: `openapi: "3.1.0"`; `info.title: "CompLocker"`; `info.version: CONTRACT_VERSION`; `info.description` contains `data_dictionary::NOTICE`; no `servers` entry (the caller knows the port).
 - One path per tool, `/v1/<name>`, with the tool's method: `operationId` is the tool name, `summary` is the tool description, and `x-writes` is the tool's `writes` flag.
 - A `Post` operation has `requestBody.content["application/json"].schema`. A `Get` operation has one `in: query` parameter per property of the arguments schema, `required` as the schema says.
 - Every operation has a `200` response with the reply schema and a `default` response referring to `#/components/schemas/Problems` (`{"problems": [Problem]}`), and `security: [{"bearerAuth": []}]`. `components.securitySchemes.bearerAuth` is `{"type": "http", "scheme": "bearer"}`.
 - `GET /v1/openapi.json` sits behind the same checks and `rest.enabled`. It is the only `/v1` path that is not a tool.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn document_lists_every_tool_once() {
@@ -186,10 +188,10 @@ Behaviour fixed here:
 }
 ```
 
-- [ ] **Step 2: Run to verify failure** — `cargo test -p complocker --features rest --test openapi`
-- [ ] **Step 3: Implement `openapi` and the route**
-- [ ] **Step 4: Run tests** — expected: 6 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/openapi.rs`. Message: `feat: generate OpenAPI document from the tool table`
+- [x] **Step 2: Run to verify failure** — `cargo test -p complocker --features rest --test openapi`
+- [x] **Step 3: Implement `openapi` and the route**
+- [x] **Step 4: Run tests** — expected: 6 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/src/ crates/complocker/tests/openapi.rs`. Message: `feat: generate OpenAPI document from the tool table`
 
 ---
 
@@ -219,10 +221,10 @@ impl SourceReference { pub fn record(source_record_id: Id) -> SourceReference; }
 impl NewDocument { pub fn new(file_name: &str, source_kind: &str, source_name: &str) -> NewDocument; }
 impl PropertyInput { pub fn at_address(unparsed_address: &str) -> PropertyInput; }
 // Each evidence struct has `new` taking exactly its required fields; every other field starts None or empty:
-//   NewSale, NewLease, NewListing(+ offering_type, standard_status), NewOperatingStatement(+ period_end_date, period_months):
+//   NewSale, NewLease, NewListing(+ offering_type, standard_status), NewOperatingStatement(+ period_end_date, period_months, basis):
 //       (property_id, source, currency, ...)
-//   NewRentObservation::new(property_id, source, currency, rate: RangeRate)
-//   NewTransfer::new(property_id, source)                 NewAssessment::new(source, currency, tax_year) plus property_id or parcel_id set after
+//   NewRentObservation::new(property_id, source, currency, observed_date, unit_type, rate: RangeRate, rate_type)
+//   NewTransfer::new(property_id, source, instrument_type)                 NewAssessment::new(source, currency, tax_year) plus property_id or parcel_id set after
 //   ObservationInput::new(property_id, source, as_of_date, method)
 // A test asserts, for each struct, that serializing `new(...)` and validating it reports no `missing_required`.
 // `Problem` implements `Display` and `std::error::Error`, so `?` works on the parse calls.
@@ -242,7 +244,7 @@ Crate documentation in `lib.rs`: what the crate is, the features table, the vers
 //! let property = locker.upsert_property(
 //!     &UpsertProperty::create(PropertyInput::at_address("500 Main St, Springfield, IL 62701")))?;
 //!
-//! let mut sale = NewSale::new(property.property_id, SourceReference::record(document.source_record_id), "USD".parse()?);
+//! let mut sale = NewSale::new(property.property_id.ok_or("missing property")?, SourceReference::record(document.source_record_id.ok_or("missing source")?), "USD".parse()?);
 //! sale.close_price = Some("12500000.00".parse()?);
 //! sale.close_date = Some("2025-03-14".parse()?);
 //! let reply = locker.record_sales(&[sale], &BatchOptions::default())?;
@@ -255,11 +257,11 @@ Crate documentation in `lib.rs`: what the crate is, the features table, the vers
 //! ```
 ```
 
-The second example records a sale that breaks a `check()` rule (a `price_basis` of portfolio-allocated with no portfolio) and asserts `reply.results[0].status == ItemStatus::Rejected` and `reply.results[0].problems[0].path == "records[0].portfolio"`. The third lists unverified records (count 1), calls `verify_record`, and lists again (count 0).
+The second example records a sale that breaks a `check()` rule (a `price_basis` of `allocated` with no portfolio) and asserts `reply.results[0].status == ItemStatus::Rejected` and `reply.results[0].problems[0].path == "records[0].portfolio"`. The third lists unverified records (count 1), calls `verify_record`, and lists again (count 0).
 
 `CHANGELOG.md` starts with one entry, `0.1.0`, listing the public surface: the `complocker` crate, contract `1.0`, the 20 tools, the `mcp` and `rest` features.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 // three_ways.rs (features mcp and rest) — three fresh in-memory lockers: A is called through Locker methods,
@@ -270,7 +272,7 @@ The second example records a sale that breaks a `check()` rule (a `price_basis` 
     //                             sha256 "ab12" repeated to 64 characters}
     //   upsert_property {address "500 Main St, Springfield, IL 62701"}
     //   record_sales [{currency "USD", close_price "12500000.00", close_date "2025-03-14"}]      -> created
-    //   record_sales [{currency "USD", close_price "9000000.00", close_date "2025-03-14", price_basis "portfolio_allocated"}]
+    //   record_sales [{currency "USD", close_price "9000000.00", close_date "2025-03-14", price_basis "allocated"}]
     //                                                              -> rejected: a check() rule every path can express (no portfolio)
     //   find_property {address "500 Main Street, Springfield IL"}                                -> 1 candidate, reason "address"
     //   search_records {kind "sale"}                                                             -> count 1
@@ -301,10 +303,10 @@ The second example records a sale that breaks a `check()` rule (a `price_basis` 
 #[test] fn serve_refuses_unsafe_starts() { /* --address 0.0.0.0:7878 -> exit 2; no --token and no COMPLOCKER_TOKEN -> exit 2 */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Add the constructors; implement `serve` and `call`; write the crate documentation and `CHANGELOG.md`**
-- [ ] **Step 4: Run tests** — expected: 5 pass, and `cargo test --doc -p complocker`: 3 pass. Then the feature matrix, each of which must succeed: `cargo check -p complocker`; `--features mcp`; `--features rest`; `--all-features`; `cargo check -p complocker --target wasm32-unknown-unknown`. Then `cargo doc -p complocker --no-deps --all-features` with `RUSTDOCFLAGS="-D missing_docs"`, and `cargo test --workspace --all-features`.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/ crates/complocker-core/src/input/ crates/complocker-cli/ CHANGELOG.md`. Message: `feat: add serve and call commands and documented examples`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Add the constructors; implement `serve` and `call`; write the crate documentation and `CHANGELOG.md`**
+- [x] **Step 4: Run tests** — expected: 5 pass, and `cargo test --doc -p complocker`: 3 pass. Then the feature matrix, each of which must succeed: `cargo check -p complocker`; `--features mcp`; `--features rest`; `--all-features`; `cargo check -p complocker --target wasm32-unknown-unknown`. Then `cargo doc -p complocker --no-deps --all-features` with `RUSTDOCFLAGS="-D missing_docs"`, and `cargo test --workspace --all-features`.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/ crates/complocker-core/src/input/ crates/complocker-cli/ CHANGELOG.md`. Message: `feat: add serve and call commands and documented examples`
 
 ---
 

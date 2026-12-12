@@ -1,4 +1,4 @@
--- complocker v1 DDL (SQLite), written for Diesel: declared type names are the ones diesel print-schema maps correctly
+-- CompLocker v1 DDL (SQLite), written for Diesel: declared type names are the ones diesel print-schema maps correctly
 -- (BIGINT -> BigInt/i64, DOUBLE -> Double/f64, BOOLEAN -> Bool, INTEGER -> Integer/i32, TEXT -> Text). Not STRICT for that reason.
 -- Every synced table starts with the same eight columns:
 --   id, locker_id, revision, created_at, updated_at, deleted_at, created_by, origin_id

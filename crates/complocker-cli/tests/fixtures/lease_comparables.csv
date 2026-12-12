@@ -1,0 +1,4 @@
+tenant,address,suite,square_feet,start,term_months,rent_per_square_foot_per_year,type,free_months,tenant_improvement_allowance_per_square_foot
+Acme Law LLP,"1200 Peachtree Street NE, Atlanta, GA",1400,12500,2025-01-01,84,38.50,NNN,4,65.00
+Beta Dental,"75 14th Street NW, Atlanta, GA 30309",210,3200,2024-09-01,60,34.00,Modified Gross,2,40.00
+Gamma Coffee,"75 14th Street NW, Atlanta, GA 30309",100,1800,2024-11,120,52.25,NNN,0,

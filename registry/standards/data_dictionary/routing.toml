@@ -1,0 +1,1402 @@
+# Field routes are ordered by precedence. The first route for a target is primary.
+
+[[route]]
+data_dictionary_field = "ListingId"
+source_labels = ["MLS #"]
+target = "listing.identifiers[]"
+transform = "copy"
+fit = "exact"
+when = "always"
+note = "Scheme reso_listing_id. Identifies the listing, never the property."
+
+[[route]]
+data_dictionary_field = "StandardStatus"
+target = "listing.standard_status"
+transform = "lookup"
+fit = "lookup_mapped"
+when = "always"
+note = "Closed lookup. Sold is accepted as closed. Delete and Incomplete are not accepted."
+
+[[route]]
+data_dictionary_field = "PropertyType"
+target = "observation.use_class"
+relative_path = true
+transform = "lookup"
+fit = "renamed"
+when = "always"
+note = "Only the use part is stored. A lease value here makes the record a lease: pass this value as property_type."
+
+[[route]]
+data_dictionary_field = "PropertySubType"
+target = "observation.use_type"
+relative_path = true
+transform = "lookup"
+fit = "renamed"
+when = "always"
+
+[[route]]
+data_dictionary_field = "UnparsedAddress"
+target = "property.address.unparsed_address"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "City"
+target = "property.address.city"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "PostalCode"
+target = "property.address.postal_code"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "ParcelNumber"
+target = "property.parcel.parcel_number"
+transform = "copy"
+fit = "exact"
+when = "always"
+note = "Also needs the parcel's jurisdiction_code."
+
+[[route]]
+data_dictionary_field = "ListPrice"
+target = "listing.list_price"
+transform = "money"
+fit = "exact"
+when = "sale"
+
+[[route]]
+data_dictionary_field = "ListPrice"
+target = "listing.asking_rent"
+transform = "money"
+fit = "lossy"
+when = "lease"
+note = "The dictionary gives no basis or period for this amount. State both."
+
+[[route]]
+data_dictionary_field = "ClosePrice"
+target = "sale.close_price"
+transform = "money"
+fit = "exact"
+when = "sale"
+
+[[route]]
+data_dictionary_field = "LeaseRate"
+target = "lease.rent"
+transform = "lease_rate"
+fit = "renamed"
+when = "lease"
+note = "Set the amount with LeaseRateUnit and LeaseRateFrequency."
+
+[[route]]
+data_dictionary_field = "LeaseAmount"
+target = "lease.rent"
+transform = "lease_rate"
+fit = "renamed"
+when = "lease"
+note = "Set the amount with basis total and determine the period from LeaseAmountFrequency."
+
+[[route]]
+data_dictionary_field = "ClosePrice"
+target = "lease.rent"
+transform = "money"
+fit = "lossy"
+when = "lease"
+note = "The dictionary gives no basis or period for this amount. State both."
+excluded_source_labels = ["Sold Price", "Sale Price", "Selling Price", "Price Sold"]
+
+[[route]]
+data_dictionary_field = "CloseDate"
+source_labels = ["Closing Date"]
+target = "sale.close_date"
+transform = "date"
+fit = "exact"
+when = "sale"
+
+[[route]]
+data_dictionary_field = "CloseDate"
+source_labels = ["Closing Date"]
+target = "lease.execution_date"
+transform = "date"
+fit = "lossy"
+when = "lease"
+note = "The dictionary does not say whether this is signing or commencement. Set commencement_date from the lease itself."
+
+[[route]]
+data_dictionary_field = "SpecialListingConditions"
+target = "sale.special_listing_conditions"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "LivingArea"
+target = "observation.structures[].living_area"
+transform = "area"
+fit = "exact"
+when = "always"
+note = "State the unit; LivingAreaUnits supplies it when the feed has that column. Never written to above_grade_finished_area."
+source_labels = ["SqFt"]
+
+[[route]]
+data_dictionary_field = "BedroomsTotal"
+source_labels = ["Beds"]
+target = "observation.structures[].bedrooms_total"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BathroomsFull"
+target = "observation.structures[].bathrooms_full"
+transform = "count"
+fit = "exact"
+when = "always"
+source_labels = ["Baths Full"]
+
+[[route]]
+data_dictionary_field = "LotSizeArea"
+target = "observation.site.lot_size_area"
+transform = "area"
+fit = "exact"
+when = "always"
+note = "LotSizeUnits supplies the unit when present."
+
+[[route]]
+data_dictionary_field = "LotSizeAcres"
+target = "observation.site.lot_size_area"
+transform = "area"
+fit = "renamed"
+when = "always"
+note = "Used only when LotSizeArea is absent. The unit is acres."
+source_labels = ["Lot Acres", "Acres"]
+fallback = true
+
+[[route]]
+data_dictionary_field = "DaysOnMarket"
+target = "listing.days_on_market"
+transform = "count"
+fit = "exact"
+when = "always"
+source_labels = ["DOM"]
+
+[[route]]
+data_dictionary_field = "Heating"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category heating."
+
+[[route]]
+data_dictionary_field = "AssociationFee"
+target = "observation.association_fee.amount"
+transform = "money"
+fit = "exact"
+when = "always"
+note = "Also needs the frequency and the currency."
+
+[[route]]
+data_dictionary_field = "AssociationFeeFrequency"
+target = "observation.association_fee.frequency"
+transform = "lookup"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "LeaseRateFrequency"
+target = "lease.rent.period"
+transform = "lease_rate"
+fit = "lookup_mapped"
+when = "lease"
+note = "Annually, Monthly, Weekly and Daily map to year, month, week and day. Any other value is left for the caller to state."
+
+[[route]]
+data_dictionary_field = "PropertyCondition"
+target = "observation.structures[].construction_status"
+transform = "lookups"
+fit = "lossy"
+when = "always"
+note = "Only new_construction, under_construction and to_be_built are stored. Fixer and Updated/Remodeled are refused as not_a_fact."
+
+[[route]]
+data_dictionary_field = "BuyerFinancing"
+target = "sale.buyer_financing"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "ConcessionsAmount"
+target = "sale.concessions_amount"
+transform = "money"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "ConcessionsComments"
+target = "sale.concessions_comments"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "PurchaseContractDate"
+target = "sale.purchase_contract_date"
+transform = "date"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "CapRate"
+target = "sale.capitalization_rate_percent"
+transform = "copy"
+fit = "renamed"
+when = "always"
+note = "Store percentage points for the in-place figure as reported."
+
+[[route]]
+data_dictionary_field = "LeaseRateUnit"
+target = "lease.rent.basis"
+transform = "lease_rate"
+fit = "lookup_mapped"
+when = "lease"
+note = "SquareFeet, SquareMeters and Acres map to per_square_foot, per_square_meter and per_acre."
+
+[[route]]
+data_dictionary_field = "LeaseAmountFrequency"
+target = "lease.rent.period"
+transform = "lease_rate"
+fit = "lookup_mapped"
+when = "lease"
+note = "Annually, Monthly, Weekly and Daily map to year, month, week and day. Any other value is left for the caller to state."
+
+[[route]]
+data_dictionary_field = "LeaseTerm"
+target = "lease.term_months"
+transform = "lease_term"
+fit = "renamed"
+when = "lease"
+note = "ThreeMonths, SixMonths, NineMonths, TwelveMonths and TwentyFourMonths map to 3, 6, 9, 12 and 24. Keep MonthToMonth, Weekly, Negotiable, ShortTermLease, RenewalOption, None and Other in the lease.lease_term attribute."
+
+[[route]]
+data_dictionary_field = "MlsStatus"
+target = "listing.mls_status"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "ListingKey"
+target = "listing.identifiers[]"
+transform = "copy"
+fit = "exact"
+when = "always"
+note = "Scheme reso_listing_key. Identifies the listing, never the property."
+
+[[route]]
+data_dictionary_field = "OriginalListPrice"
+target = "listing.original_list_price"
+transform = "money"
+fit = "exact"
+when = "sale"
+
+[[route]]
+data_dictionary_field = "OriginalListPrice"
+target = "listing.events[].rent"
+transform = "money"
+fit = "renamed"
+when = "lease"
+note = "The dictionary gives no basis or period for this amount. State both."
+
+[[route]]
+data_dictionary_field = "PreviousListPrice"
+target = "listing.events[].list_price"
+transform = "money"
+fit = "lossy"
+when = "sale"
+note = "Pair with the source date of the previous price."
+
+[[route]]
+data_dictionary_field = "PreviousListPrice"
+target = "listing.events[].rent"
+transform = "money"
+fit = "lossy"
+when = "lease"
+note = "The dictionary gives no basis or period for this amount. State both."
+
+[[route]]
+data_dictionary_field = "PriceChangeTimestamp"
+target = "listing.events[].event_date"
+transform = "date"
+fit = "lossy"
+when = "always"
+note = "Use the source date of the price change."
+
+[[route]]
+data_dictionary_field = "OnMarketDate"
+target = "listing.on_market_date"
+transform = "date"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "ListingContractDate"
+target = "listing.listing_contract_date"
+transform = "date"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "PurchaseContractDate"
+target = "listing.purchase_contract_date"
+transform = "date"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "OffMarketDate"
+target = "listing.off_market_date"
+transform = "date"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "CumulativeDaysOnMarket"
+target = "listing.cumulative_days_on_market"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "WithdrawnDate"
+target = "listing.events[].event_date"
+transform = "date"
+fit = "lookup_mapped"
+when = "always"
+note = "Create one listing event with standard_status withdrawn."
+
+[[route]]
+data_dictionary_field = "CancellationDate"
+target = "listing.events[].event_date"
+transform = "date"
+fit = "lookup_mapped"
+when = "always"
+note = "Create one listing event with standard_status canceled."
+
+[[route]]
+data_dictionary_field = "BackOnMarketDate"
+target = "listing.events[].event_date"
+transform = "date"
+fit = "lookup_mapped"
+when = "always"
+note = "Create one listing event with standard_status active."
+
+[[route]]
+data_dictionary_field = "ContractStatusChangeDate"
+target = "listing.events[].event_date"
+transform = "date"
+fit = "lossy"
+when = "always"
+note = "Create one listing event and use the status reported for that date."
+
+[[route]]
+data_dictionary_field = "AboveGradeFinishedArea"
+target = "observation.structures[].above_grade_finished_area"
+transform = "area"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BelowGradeFinishedArea"
+target = "observation.structures[].below_grade_finished_area"
+transform = "area"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BelowGradeUnfinishedArea"
+target = "observation.structures[].below_grade_unfinished_area"
+transform = "area"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BuildingAreaTotal"
+target = "observation.structures[].building_area_total"
+transform = "area"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "LivingAreaUnits"
+target = "observation.structures[].living_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+
+[[route]]
+data_dictionary_field = "LivingArea"
+target = "observation.spaces[].living_area"
+transform = "area"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "LivingAreaUnits"
+target = "observation.spaces[].living_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+note = "Use only for a measure reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "BuildingAreaUnits"
+target = "observation.structures[].building_area_total"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+
+[[route]]
+data_dictionary_field = "AboveGradeFinishedAreaUnits"
+target = "observation.structures[].above_grade_finished_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+
+[[route]]
+data_dictionary_field = "AboveGradeFinishedArea"
+target = "observation.spaces[].above_grade_finished_area"
+transform = "area"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "AboveGradeFinishedAreaUnits"
+target = "observation.spaces[].above_grade_finished_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+note = "Use only for a measure reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "BelowGradeFinishedAreaUnits"
+target = "observation.structures[].below_grade_finished_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BelowGradeFinishedArea"
+target = "observation.spaces[].below_grade_finished_area"
+transform = "area"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "BelowGradeFinishedAreaUnits"
+target = "observation.spaces[].below_grade_finished_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+note = "Use only for a measure reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "BelowGradeUnfinishedAreaUnits"
+target = "observation.structures[].below_grade_unfinished_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BelowGradeUnfinishedArea"
+target = "observation.spaces[].below_grade_unfinished_area"
+transform = "area"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "BelowGradeUnfinishedAreaUnits"
+target = "observation.spaces[].below_grade_unfinished_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+note = "Use only for a measure reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "LivingAreaSource"
+target = "observation.structures[].living_area_source"
+transform = "lookup"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "AboveGradeFinishedAreaSource"
+target = "observation.structures[].above_grade_finished_area_source"
+transform = "lookup"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "YearBuiltSource"
+target = "observation.structures[].year_built_source"
+transform = "lookup"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BathroomsThreeQuarter"
+target = "observation.structures[].bathrooms_three_quarter"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BathroomsHalf"
+target = "observation.structures[].bathrooms_half"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "StoriesTotal"
+target = "observation.structures[].stories_total"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "YearBuilt"
+target = "observation.structures[].year_built"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "YearRenovated"
+target = "observation.structures[].year_renovated"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "ParkingTotal"
+target = "observation.structures[].parking_total"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "NumberOfUnitsTotal"
+target = "observation.structures[].number_of_units_total"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "NumberOfDockDoors"
+target = "observation.structures[].number_of_dock_doors"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "NumberOfDriveInDoors"
+target = "observation.structures[].number_of_drive_in_doors"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "ArchitecturalStyle"
+target = "observation.structures[].architectural_style"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "BedroomsTotal"
+target = "observation.spaces[].bedrooms_total"
+transform = "count"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "BathroomsFull"
+target = "observation.spaces[].bathrooms_full"
+transform = "count"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "BathroomsThreeQuarter"
+target = "observation.spaces[].bathrooms_three_quarter"
+transform = "count"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "BathroomsHalf"
+target = "observation.spaces[].bathrooms_half"
+transform = "count"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "LivingAreaSource"
+target = "observation.spaces[].living_area_source"
+transform = "lookup"
+fit = "lookup_mapped"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "AboveGradeUnfinishedArea"
+target = "observation.spaces[].above_grade_unfinished_area"
+transform = "area"
+fit = "exact"
+when = "always"
+note = "Use only for facts reported per unit."
+qualified_only = true
+
+[[route]]
+data_dictionary_field = "AboveGradeUnfinishedAreaUnits"
+target = "observation.spaces[].above_grade_unfinished_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+note = "Use only for a measure reported per unit."
+
+[[route]]
+data_dictionary_field = "EntryLevel"
+target = "observation.spaces[].entry_level"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "Stories"
+target = "observation.spaces[].stories"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "LotSizeSquareFeet"
+source_labels = ["Lot Size SqFt"]
+target = "observation.site.lot_size_area"
+transform = "area"
+fit = "renamed"
+when = "always"
+note = "Used only when LotSizeArea is absent. The unit is square feet."
+fallback = true
+
+[[route]]
+data_dictionary_field = "LotSizeUnits"
+target = "observation.site.lot_size_area"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+
+[[route]]
+data_dictionary_field = "FrontageLengthNumeric"
+target = "observation.site.frontage_length"
+transform = "length"
+fit = "renamed"
+when = "always"
+
+[[route]]
+data_dictionary_field = "FrontageLengthNumericUnit"
+target = "observation.site.frontage_length"
+transform = "unit"
+fit = "unit_converted"
+when = "always"
+note = "Store the length in its reported unit: feet, meters or yards."
+
+[[route]]
+data_dictionary_field = "Zoning"
+target = "observation.site.zoning"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "Topography"
+target = "observation.site.topography"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "CommonInterest"
+target = "observation.common_interest"
+transform = "lookup"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "OccupantType"
+target = "observation.occupant_type"
+transform = "lookup"
+fit = "lookup_mapped"
+when = "always"
+
+[[route]]
+data_dictionary_field = "SubdivisionName"
+target = "observation.subdivision_name"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "NumberOfBuildings"
+target = "observation.number_of_buildings"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "NumberOfUnitsTotal"
+target = "observation.number_of_units_total"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "UnitTypeBedsTotal"
+target = "rent_observation.bedrooms_total"
+transform = "count"
+fit = "renamed"
+when = "always"
+resource = "PropertyUnitTypes"
+
+[[route]]
+data_dictionary_field = "UnitTypeUnitsTotal"
+target = "rent_observation.unit_count"
+transform = "count"
+fit = "renamed"
+when = "always"
+resource = "PropertyUnitTypes"
+
+[[route]]
+data_dictionary_field = "UnitTypeActualRent"
+target = "rent_observation.rate"
+transform = "money"
+fit = "renamed"
+when = "always"
+note = "Use the rate type, basis, period and currency from the source."
+resource = "PropertyUnitTypes"
+
+[[route]]
+data_dictionary_field = "StreetNumber"
+target = "property.address.street_number"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "StreetDirPrefix"
+target = "property.address.street_dir_prefix"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "StreetName"
+target = "property.address.street_name"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "StreetSuffix"
+target = "property.address.street_suffix"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "StreetDirSuffix"
+target = "property.address.street_dir_suffix"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "UnitNumber"
+target = "property.address.unit_number"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "Country"
+target = "property.address.country"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "Latitude"
+target = "property.latitude"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "Longitude"
+target = "property.longitude"
+transform = "copy"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "StateOrProvince"
+target = "property.address.region"
+transform = "copy"
+fit = "renamed"
+when = "always"
+
+[[route]]
+data_dictionary_field = "CountyOrParish"
+target = "property.address.administrative_area"
+transform = "copy"
+fit = "renamed"
+when = "always"
+
+[[route]]
+data_dictionary_field = "TaxLegalDescription"
+target = "property.parcel.legal_description"
+transform = "copy"
+fit = "renamed"
+when = "always"
+
+[[route]]
+data_dictionary_field = "TaxLot"
+target = "property.parcel.attributes"
+transform = "copy"
+fit = "exact"
+when = "always"
+note = "Store in the parcel.tax_lot attribute."
+
+[[route]]
+data_dictionary_field = "TaxBlock"
+target = "property.parcel.attributes"
+transform = "copy"
+fit = "exact"
+when = "always"
+note = "Store in the parcel.tax_block attribute."
+
+[[route]]
+data_dictionary_field = "TaxAnnualAmount"
+target = "assessment.tax_amount"
+transform = "money"
+fit = "renamed"
+when = "always"
+
+[[route]]
+data_dictionary_field = "TaxYear"
+target = "assessment.tax_year"
+transform = "count"
+fit = "exact"
+when = "always"
+
+[[route]]
+data_dictionary_field = "TaxAssessedValue"
+target = "assessment.assessed_total"
+transform = "money"
+fit = "renamed"
+when = "always"
+
+[[route]]
+data_dictionary_field = "UniversalParcelId"
+target = "property.parcel.identifiers[]"
+transform = "copy"
+fit = "exact"
+when = "always"
+note = "Scheme universal_parcel_id. Identifies a parcel."
+
+[[route]]
+data_dictionary_field = "UniversalPropertyId"
+target = "property.identifiers[]"
+transform = "copy"
+fit = "exact"
+when = "always"
+note = "Scheme universal_property_id. Identifies a property."
+
+[[route]]
+data_dictionary_field = "Cooling"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category cooling."
+
+[[route]]
+data_dictionary_field = "Basement"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category basement."
+
+[[route]]
+data_dictionary_field = "Roof"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category roof."
+
+[[route]]
+data_dictionary_field = "Flooring"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category flooring."
+
+[[route]]
+data_dictionary_field = "ConstructionMaterials"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category construction_materials."
+
+[[route]]
+data_dictionary_field = "FoundationDetails"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category foundation_details."
+
+[[route]]
+data_dictionary_field = "ParkingFeatures"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category parking_features."
+
+[[route]]
+data_dictionary_field = "PoolFeatures"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category pool_features."
+
+[[route]]
+data_dictionary_field = "FireplaceFeatures"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category fireplace_features."
+
+[[route]]
+data_dictionary_field = "Appliances"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category appliances."
+
+[[route]]
+data_dictionary_field = "Utilities"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category utilities."
+
+[[route]]
+data_dictionary_field = "WaterSource"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category water_source."
+
+[[route]]
+data_dictionary_field = "Sewer"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category sewer."
+
+[[route]]
+data_dictionary_field = "WaterfrontFeatures"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category waterfront_features."
+
+[[route]]
+data_dictionary_field = "LotFeatures"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category lot_features."
+
+[[route]]
+data_dictionary_field = "Levels"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category levels."
+
+[[route]]
+data_dictionary_field = "CommonWalls"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category common_walls."
+
+[[route]]
+data_dictionary_field = "AssociationAmenities"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category association_amenities."
+
+[[route]]
+data_dictionary_field = "AssociationFeeIncludes"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category association_fee_includes."
+
+[[route]]
+data_dictionary_field = "AccessibilityFeatures"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category accessibility_features."
+
+[[route]]
+data_dictionary_field = "GreenEnergyEfficient"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category green_energy_efficient."
+
+[[route]]
+data_dictionary_field = "PatioAndPorchFeatures"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category patio_and_porch_features."
+
+[[route]]
+data_dictionary_field = "ExteriorFeatures"
+target = "observation.features[]"
+transform = "lookups"
+fit = "lookup_mapped"
+when = "always"
+note = "One feature per value, category exterior_features."
+
+[[route]]
+data_dictionary_field = "GarageSpaces"
+source_labels = ["Garage Capacity"]
+target = "observation.features[]"
+transform = "count"
+fit = "lookup_mapped"
+when = "always"
+note = "Use category vehicle_storage and code garage. Store fractional spaces in quantity."
+
+[[route]]
+data_dictionary_field = "CarportSpaces"
+target = "observation.features[]"
+transform = "count"
+fit = "lookup_mapped"
+when = "always"
+note = "Use category vehicle_storage and code carport. Store fractional spaces in quantity."
+
+[[not_a_fact]]
+data_dictionary_field = "View"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+data_dictionary_field = "ViewYN"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+data_dictionary_field = "YearBuiltEffective"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+data_dictionary_field = "BuildingClass"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+data_dictionary_field = "BedroomsPossible"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+data_dictionary_field = "PossibleUse"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+data_dictionary_field = "WalkScore"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+data_dictionary_field = "ProFormaCapRate"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_a_fact]]
+data_dictionary_field = "GeneralCondition"
+resource = "Building"
+note = "Ratings and opinions are outside v1; leave this out."
+
+[[not_stored]]
+data_dictionary_field = "UnitTypeBathsTotal"
+resource = "PropertyUnitTypes"
+note = "The source gives a combined bath count. Record full, three-quarter, or half bath counts only when the source identifies them separately."
+
+[[not_stored]]
+data_dictionary_field = "PublicRemarks"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "PrivateRemarks"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "PrivateOfficeRemarks"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "SyndicationRemarks"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "Directions"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "SyndicateTo"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "SocialMedia"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "VirtualTourURLBranded"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "VirtualTourURLUnbranded"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "InternetAddressDisplayYN"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "InternetAutomatedValuationDisplayYN"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "InternetConsumerCommentYN"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "InternetEntireListingDisplayYN"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingAdvanceNotice"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingAttendedYN"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingConsiderations"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingContactName"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingContactPhone"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingContactPhoneExt"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingContactType"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingDays"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingEndTime"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingInstructions"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingRequirements"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingServiceName"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "ShowingStartTime"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "StartShowingDate"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "BuyerBrokerageCompensation"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "BuyerBrokerageCompensationType"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "CompensationComments"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "DualOrVariableRateCommissionYN"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "LeaseRenewalCompensation"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "SubAgencyCompensation"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "SubAgencyCompensationType"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "TransactionBrokerCompensation"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[not_stored]]
+data_dictionary_field = "TransactionBrokerCompensationType"
+note = "Source remarks are not stored. A fact stated in them can be recorded in its own field."
+
+[[excluded_value]]
+lookup = "StandardStatus"
+key = "delete"
+note = "Skip this record."
+
+[[excluded_value]]
+lookup = "StandardStatus"
+key = "incomplete"
+note = "Skip this record."
+
+[[refused_value]]
+lookup = "PropertyCondition"
+key = "fixer"
+
+[[refused_value]]
+lookup = "PropertyCondition"
+key = "updated_remodeled"
+
+[[refused_value]]
+lookup = "LotFeatures"
+key = "private"
+
+[[refused_value]]
+lookup = "LotFeatures"
+key = "secluded"
+
+[[refused_value]]
+lookup = "LotFeatures"
+key = "views"
+
+[[refused_value]]
+lookup = "ExteriorFeatures"
+key = "private_yard"
+
+[[extension_code]]
+lookup = "special_listing_conditions"
+key = "arms_length"
+
+[[extension_code]]
+lookup = "special_listing_conditions"
+key = "related_party"
+
+[[extension_code]]
+lookup = "special_listing_conditions"
+key = "partial_interest"
+
+[[extension_code]]
+lookup = "special_listing_conditions"
+key = "land_contract"
+
+[property_type]
+lease = ["residential_lease", "commercial_lease"]
+
+[fee_frequency]
+annually = 12.0
+semi_annually = 6.0
+quarterly = 3.0
+bi_monthly = 2.0
+monthly = 1.0
+semi_monthly = 0.5
+bi_weekly = 0.46153846153846156
+weekly = 0.23076923076923078
+daily = 0.03285420944558522

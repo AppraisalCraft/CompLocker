@@ -1,4 +1,6 @@
-# complocker v1 Implementation Plan — Part B: store and command-line tool
+# CompLocker v1 Implementation Plan — Part B: store and command-line tool
+
+> Checked checkpoints record the file list and suggested message. All commits are deferred until owner approval.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -93,7 +95,7 @@ Behaviour fixed here:
 - `rows.rs` declares `MONEY_COLUMNS: &[(&str, &[&str])]`, the money columns of each table. The `log*` functions use it to write those values as decimal strings; a test asserts that every `BIGINT` column of the generated schema is either in it or in an explicit `NOT_MONEY` list (timestamps, `byte_length`, sequence numbers).
 - Each `log*` appends one `change_log` row: `change_id` UUIDv7, `replica_sequence` = this replica's previous maximum plus 1, `patch` as `{"column": [old, new]}` with every money value written as a decimal string, `base_revision` NULL for inserts.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 // store.rs (in-crate)
@@ -114,10 +116,10 @@ Behaviour fixed here:
 }
 ```
 
-- [ ] **Step 2: Run to verify failure** — `cargo test -p complocker-store`.
-- [ ] **Step 3: Implement `rows.rs`, `store.rs`, `transaction.rs`, `changelog.rs`**
-- [ ] **Step 4: Run tests** — expected: 8 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/ crates/complocker-store/tests/concurrency.rs`. Message: `feat: add store open, transactions and change log`
+- [x] **Step 2: Run to verify failure** — `cargo test -p complocker-store`.
+- [x] **Step 3: Implement `rows.rs`, `store.rs`, `transaction.rs`, `changelog.rs`**
+- [x] **Step 4: Run tests** — expected: 8 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/ crates/complocker-store/tests/concurrency.rs`. Message: `feat: add store open, transactions and change log`
 
 ---
 
@@ -157,7 +159,7 @@ Behaviour fixed here:
 - Both create paths and both update paths call `touch(property)`.
 - `require_in_locker` returns `NotFound` when the row is missing, soft-deleted, or in another locker.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn hashed_document_registration_is_idempotent() { /* same sha256 twice -> Created then AlreadyRegistered, same id, 1 row */ }
@@ -180,10 +182,10 @@ Behaviour fixed here:
 #[test] fn rating_cannot_be_defined_as_an_attribute() { /* define_attribute key "sale.quality" -> NotAFact */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement**
-- [ ] **Step 4: Run tests** — expected: 10 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/identity.rs crates/complocker-store/src/lib.rs crates/complocker-store/tests/identity.rs`. Message: `feat: add source and identity writes`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement**
+- [x] **Step 4: Run tests** — expected: 10 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/identity.rs crates/complocker-store/src/lib.rs crates/complocker-store/tests/identity.rs`. Message: `feat: add source and identity writes`
 
 ---
 
@@ -204,7 +206,7 @@ Behaviour fixed here:
 - Structures go through `ensure_structure` (carrying lifecycle dates), spaces through `ensure_space` with the structure found by `structure_ordinal`.
 - Calls `touch(property_id)`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn observation_writes_measures_as_reported() {
@@ -230,10 +232,10 @@ Behaviour fixed here:
 #[test] fn feature_rows_record_their_code_system() { /* heating "Forced Air" -> code 'forced_air', code_system 'reso_data_dictionary'; heating "Geo Exchange Loop" -> 'local:...' */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement**
-- [ ] **Step 4: Run tests** — expected: 9 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/observation.rs crates/complocker-store/src/lib.rs crates/complocker-store/tests/observation.rs`. Message: `feat: add observation writes`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement**
+- [x] **Step 4: Run tests** — expected: 9 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/observation.rs crates/complocker-store/src/lib.rs crates/complocker-store/tests/observation.rs`. Message: `feat: add observation writes`
 
 ---
 
@@ -272,6 +274,9 @@ Each `write*` runs `check()`, then `require_in_locker` on every id it was given 
 //      different, on_duplicate Skip            -> Problems [LocatorConflict at "source.locator"]
 //      different, Update                       -> update the existing row (rules below)
 //      different, Create                       -> insert with a UUIDv7
+//    For Skip on an undated listing with identifiers, check for an exact copy in the same source record
+//    and property before similarity matching. Compare all mapped facts and children apart from the locator,
+//    generated IDs and standard metadata. An identifier alone is insufficient. Keep each input locator.
 // 2. Otherwise look for a similar live row in the locker by the kind's key (table below). A key matches only
 //    when every "must have" part is non-NULL on the incoming record; nullable parts compare with IS.
 //      none                                    -> insert, Created
@@ -304,6 +309,7 @@ A supporting citation has the id `Id::derived(record id, "citation", source_reco
 - Only changed columns go in the change-log patch.
 
 **Other behaviour.**
+- The portfolio uses its shared reference as its source locator. Each sale retains its individual locator. Transfer recorded dates have day precision.
 - `space` on a lease, listing or rent observation goes through `ensure_space` and sets `space_id`.
 - `portfolio` on a sale goes through `ensure_portfolio` and sets `portfolio_id`.
 - An inline `observation` is written with `write_observation(.., role = <kind>)`, its `as_of_date` defaulting to the event date, and its id stored in `observation_id`. An undated event with an inline observation that has no `as_of_date` gives `MissingRequired` at `observation.as_of_date`.
@@ -311,7 +317,7 @@ A supporting citation has the id `Id::derived(record id, "citation", source_reco
 - `identifiers` on a listing become `identifier` rows with subject kind `listing`, ids derived from the listing id and the scheme, so a replay adds none.
 - Every `write*` calls `touch(property_id)` when the record has one.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 // evidence.rs
@@ -366,8 +372,10 @@ A supporting citation has the id `Id::derived(record id, "citation", source_reco
     // Write Input::example() for all ten kinds (plus a property with address, parcel, identifier and a parent), then the
     // variants one example cannot hold: a for_lease listing with asking_rent and a listing identifier, a portfolio sale,
     // a transfer without a document number, the same sale from a second document (which creates the citation), and one update.
-    // For each ingestible table, list columns from PRAGMA table_info, drop those in EXCLUDED, and assert every remaining
-    // column holds, in at least one row, a value that differs from the column's default (so '[]' and '{}' do not count).
+    // For each ingestible table, list columns from PRAGMA table_info and drop only those in EXCLUDED.
+    // Check required values directly: initial revision 1 (and increment on update), review_status 'unverified',
+    // property_address.role 'situs' and citation.role 'supporting'. For every other column, require at least
+    // one non-null value different from the column's default (so '[]' and '{}' do not count).
 }
 ```
 
@@ -376,10 +384,10 @@ A supporting citation has the id `Id::derived(record id, "citation", source_reco
 - `EXCLUDED`, each with a one-line reason in the test: `deleted_at`, `origin_id`, `merged_into_id` (lifecycle, not intake); `source_record.external_id`, `url`, `payload`, `artifact_id`, `confidence`, `supersedes_id`, `source_modified_at` (other capture methods); `property_address.valid_from_date`, `valid_to_date`, `property_parcel.valid_from_date`, `valid_to_date` (set when a link ends, not at intake); `citation.field`.
 - A test that fails here is fixed by adding the field to the input struct, never by extending `EXCLUDED` without the owner's agreement.
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement `evidence.rs`** (one `to_rows`/`from_rows` pair per kind) **and `duplicate.rs`**
-- [ ] **Step 4: Run tests** — expected: 25 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/evidence.rs crates/complocker-store/src/duplicate.rs crates/complocker-store/src/lib.rs crates/complocker-store/tests/`. Message: `feat: add evidence writes and duplicate handling`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement `evidence.rs`** (one `to_rows`/`from_rows` pair per kind) **and `duplicate.rs`**
+- [x] **Step 4: Run tests** — expected: 25 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/evidence.rs crates/complocker-store/src/duplicate.rs crates/complocker-store/src/lib.rs crates/complocker-store/tests/`. Message: `feat: add evidence writes and duplicate handling`
 
 ---
 
@@ -421,7 +429,7 @@ Behaviour fixed here:
 - **`list_unverified`** returns `{kind, id, property_id, source_record_id, source_locator, created_at, summary}` for live unverified rows of the eight kinds with `review_status`, newest first, filtered by any of the three filters.
 - **`integrity_check`** returns one line per live polymorphic link (`identifier`, `party_role`, `citation`, `verification`, `artifact_link`) whose subject is missing, soft-deleted or in another locker; per state row whose observation and structure or space belong to different properties; and per reference that crosses lockers.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 // batch.rs
@@ -446,10 +454,10 @@ Behaviour fixed here:
 #[test] fn dangling_polymorphic_link_is_found() { /* raw-insert an identifier with subject_id 'missing' -> 1 line naming identifier */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement**
-- [ ] **Step 4: Run tests** — expected: 14 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/ crates/complocker-store/tests/`. Message: `feat: add batch intake, record reads and review`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement**
+- [x] **Step 4: Run tests** — expected: 14 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/ crates/complocker-store/tests/`. Message: `feat: add batch intake, record reads and review`
 
 ---
 
@@ -472,7 +480,7 @@ pub struct Candidate { pub property_id: Id, pub reason: MatchReason, pub confide
 impl Store { pub fn find_property(&mut self, query: &PropertyQuery) -> Result<Vec<Candidate>, StoreError>; }
 ```
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 #[test] fn finds_by_parcel_across_formatting() { /* stored "17-0106-0005-012-3"; query "17 0106 0005 0123" -> Parcel, High; parcel_ids has 1 */ }
@@ -489,8 +497,8 @@ impl Store { pub fn find_property(&mut self, query: &PropertyQuery) -> Result<Ve
 #[test] fn universal_parcel_id_ranks_like_a_parcel_match() { /* identifier {scheme:"universal_parcel_id", value:"urn:reso:upi:2.0:US:13121:17010600050123"} stored on the parcel -> Parcel, High; it never creates or merges a property by itself */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement.** Every step runs; all hits go to `rank`:
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement.** Every step runs; all hits go to `rank`:
 
 ```rust
 // 1. identifier: live identifier rows, subject_kind 'property', matching (scheme, namespace, value_normalized) -> Identifier
@@ -504,8 +512,8 @@ impl Store { pub fn find_property(&mut self, query: &PropertyQuery) -> Result<Ve
 // Skip soft-deleted rows; replace each property by its survivor, following merged_into_id for at most 8 hops.
 ```
 
-- [ ] **Step 4: Run tests** — expected: 12 pass.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/find.rs crates/complocker-store/src/lib.rs crates/complocker-store/tests/find.rs`. Message: `feat: add property finding`
+- [x] **Step 4: Run tests** — expected: 12 pass.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/find.rs crates/complocker-store/src/lib.rs crates/complocker-store/tests/find.rs`. Message: `feat: add property finding`
 
 ---
 
@@ -522,6 +530,7 @@ impl Store { pub fn find_property(&mut self, query: &PropertyQuery) -> Result<Ve
 
 ```rust
 pub struct SearchQuery { pub kind: Option<Kind>, pub property_id: Option<Id>,
+    pub standard_status: Option<StandardStatus>, // optional listing filter for the Task 21 export
     pub date_from: Option<PartialDate>, pub date_to: Option<PartialDate>, pub include_undated: bool,
     pub currency: Option<Currency>, pub amount_minimum: Option<Money>, pub amount_maximum: Option<Money>,
     pub amount_basis: Option<RentBasis>, pub amount_period: Option<RentPeriod>,
@@ -546,13 +555,14 @@ Behaviour fixed here:
 - **`search_full_text.body`** joins the property name, address `unparsed_address`, party names and remarks.
 - **On open**, when `local_metadata.resolver_version` differs from `RESOLVER_VERSION`, `rebuild_projections` runs and the key is updated.
 - **`search_records`** is a boxed query on `comparable_index` for the store's locker.
+  - When given, `standard_status` selects only live listings with that status in this locker before applying the result limit.
   - Amount filters require `kind` and `currency`; for lease and rent observation they also require `amount_basis` and `amount_period`. For listings, both omitted matches rows with no basis (for-sale prices) and both given matches asking rents; one without the other is `MissingRequired`. A missing one is `MissingRequired` at its name with the hint "Amounts are compared only within one currency, basis and period." Rows are matched on all of them; nothing is converted.
   - Undated rows are excluded when a date bound is given unless `include_undated`.
   - `text` uses `diesel::sql_query` against `search_full_text`, as a bound parameter in which every whitespace-separated token is wrapped in double quotes with inner quotes doubled, so `C-3` or `O'Brien` is a phrase and never a syntax error; `near` applies a bounding box in SQL and `haversine_meters` in Rust; area bounds are given as `{value, unit}` in any unit and go through `to_square_meters` before comparing with `building_area_square_meters` (land bounds with `land_area_square_meters`). Bounds are inclusive with a relative tolerance of 1e-9, so a bound equal to the stored value in another unit includes the row. `limit` defaults to 25 and must be 1 to 100 when given.
   - Each result: `{kind, id, property_id, space_id, event_date, property_name, address, source_record_id, source_name, currency, amount, amount_basis, amount_period, building_area, land_area, year_built, state_status, review_status, derived}`, with areas as `{value, unit}` exactly as reported (read from the resolved state, not from the normalized copy) and `derived` from `sale_metrics` or `lease_metrics`. `address` is the primary address on one line and `source_name` the source's name, so a list of results can be shown without one more call per row.
-- **`get_record`** for a sale or lease gains the same `derived` object. `Store::get_record_with(kind, id, per_area_unit: Option<AreaUnit>, allow_later: bool)` takes the same unit choice and whether later observations may fill gaps (default true); `get_record` is that call with `None` and `true`.
+- **`get_record`** for a sale or lease gains the same `derived` object. `Store::get_record_with(kind, id, per_area_unit: Option<AreaUnit>, allow_later: bool)` takes the same unit choice and whether later observations may fill gaps. Following spec §5.3 rule 6, `get_record` uses `None` and `false`. Search projections also exclude later observations by default.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 // projection.rs
@@ -591,10 +601,10 @@ Behaviour fixed here:
 }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement**
-- [ ] **Step 4: Run tests** — expected: 18 pass. Then `cargo test -p complocker-store` and `cargo check --target wasm32-unknown-unknown -p complocker-store`.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/ crates/complocker-store/tests/`. Message: `feat: add projections, resolved state and search`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement**
+- [x] **Step 4: Run tests** — expected: 18 pass. Then `cargo test -p complocker-store` and `cargo check --target wasm32-unknown-unknown -p complocker-store`.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker-store/src/ crates/complocker-store/tests/`. Message: `feat: add projections, resolved state and search`
 
 ---
 
@@ -666,7 +676,7 @@ Binary `complocker` (crate `complocker-cli`, depending only on `complocker`) wit
 
 Part C adds `mcp` and `settings`; Part D adds `serve` and `call`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```rust
 // crates/complocker/tests/locker.rs
@@ -687,10 +697,10 @@ Part C adds `mcp` and `settings`; Part D adds `serve` and `call`.
 #[test] fn unknown_kind_is_a_usage_error() { /* `verify nonsense x` -> exit code 2 */ }
 ```
 
-- [ ] **Step 2: Run to verify failure**
-- [ ] **Step 3: Implement the `complocker` crate, then `main.rs` with `clap` derive**
-- [ ] **Step 4: Run the whole workspace** — `cargo test --workspace`; expected: all pass (9 new). `cargo check -p complocker --target wasm32-unknown-unknown`.
-- [ ] **Step 5: Checkpoint** — Stage: `crates/complocker/ crates/complocker-cli/ Cargo.toml`. Message: `feat: add public library crate and command-line tool`
+- [x] **Step 2: Run to verify failure**
+- [x] **Step 3: Implement the `complocker` crate, then `main.rs` with `clap` derive**
+- [x] **Step 4: Run the whole workspace** — `cargo test --workspace`; expected: all pass (9 new). `cargo check -p complocker --target wasm32-unknown-unknown`.
+- [x] **Step 5: Checkpoint** — Stage: `crates/complocker/ crates/complocker-cli/ Cargo.toml`. Message: `feat: add public library crate and command-line tool`
 
 ---
 
