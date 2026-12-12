@@ -38,6 +38,20 @@ complocker --help
 
 [Connect your AI agent and create your first database](docs/getting-started.md).
 
+## Optional agent skill
+
+The [CompLocker skill](skills/complocker/SKILL.md) helps your agent trace sale
+prices to source documents, compare lease terms and query your records.
+Once CompLocker is installed, run this from the downloaded source folder
+with Node.js available.
+
+```sh
+npx skills add . --skill complocker
+```
+
+The skill includes [SQL examples](skills/complocker/references/sql.md) and
+[commands for MCP and the REST API](skills/complocker/references/connections.md).
+
 ## Data dictionary
 
 Residential field names and lookup values in CompLocker are derived from the RESO Data Dictionary 2.1, published by the Real Estate Standards Organization (RESO), and converted to snake_case. CompLocker is an independent project. It is not certified by, endorsed by, sponsored by, or affiliated with RESO. "RESO" is a trademark of the Real Estate Standards Organization.
