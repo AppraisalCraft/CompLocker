@@ -66,7 +66,12 @@ fn tool_table_matches_the_spec() {
             "search_records",
             "update_record",
             "retract_record",
-            "list_unverified"
+            "list_unverified",
+            "save_area",
+            "list_areas",
+            "get_area",
+            "delete_area",
+            "search_properties"
         ]
     );
     assert!(

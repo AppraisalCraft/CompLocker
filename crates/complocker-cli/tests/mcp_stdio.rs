@@ -92,7 +92,7 @@ fn stdio_lists_all_tools_and_answers_a_call() {
     let mut client = Client::start(&directory.path().join("database"));
     let page = client.request(2, "tools/list", json!({}));
     let tools = page["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 20);
+    assert_eq!(tools.len(), 25);
     for spec in TOOLS {
         let tool = tools.iter().find(|tool| tool["name"] == spec.name).unwrap();
         assert_eq!(tool["description"], spec.description);

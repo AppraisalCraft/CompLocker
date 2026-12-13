@@ -214,6 +214,24 @@ CREATE TABLE property_parcel (
 CREATE INDEX property_parcel_property_index ON property_parcel (property_id);
 CREATE INDEX property_parcel_parcel_index ON property_parcel (parcel_id);
 
+CREATE TABLE area (                                -- a named boundary drawn or imported by a person
+  id            TEXT PRIMARY KEY NOT NULL,
+  locker_id     TEXT NOT NULL REFERENCES locker(id),
+  revision      INTEGER NOT NULL DEFAULT 1,
+  created_at    BIGINT NOT NULL,
+  updated_at    BIGINT NOT NULL,
+  deleted_at    BIGINT,
+  created_by    TEXT REFERENCES actor(id),
+  origin_id     TEXT,
+  name          TEXT NOT NULL,                     -- as the person gave it
+  name_normalized     TEXT NOT NULL,
+  category      TEXT,                              -- free finding label: 'school_district', 'market_area'
+  description   TEXT,
+  boundary_geojson TEXT NOT NULL CHECK (json_valid(boundary_geojson) AND json_type(boundary_geojson) = 'object'),
+  source_record_id TEXT REFERENCES source_record(id)   -- the document the boundary came from
+);
+CREATE UNIQUE INDEX area_name_live_unique ON area (locker_id, name_normalized) WHERE deleted_at IS NULL;
+
 CREATE TABLE identifier (
   id            TEXT PRIMARY KEY NOT NULL,
   locker_id     TEXT NOT NULL REFERENCES locker(id),
@@ -949,3 +967,32 @@ CREATE TABLE change_log (                          -- append-only; written by th
 );
 CREATE INDEX change_log_row_index ON change_log (table_name, row_id);
 CREATE INDEX change_log_locker_index ON change_log (locker_id, sequence);
+
+-- Local metadata and rebuildable search indexes. These tables are never synced.
+CREATE TABLE local_metadata (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+CREATE TABLE resolved_state (
+  id TEXT PRIMARY KEY NOT NULL,            -- '<kind>:<evidence_id>'
+  locker_id TEXT NOT NULL, property_id TEXT NOT NULL,
+  as_of_date TEXT,                         -- NULL when the event has no date
+  resolver_version INTEGER NOT NULL, state TEXT NOT NULL);
+CREATE INDEX resolved_state_property_index ON resolved_state (property_id);
+CREATE TABLE comparable_index (
+  id TEXT PRIMARY KEY NOT NULL,            -- '<kind>:<evidence_id>'
+  locker_id TEXT NOT NULL, kind TEXT NOT NULL, evidence_id TEXT NOT NULL,
+  property_id TEXT NOT NULL, space_id TEXT,
+  event_date TEXT, currency TEXT,
+  amount BIGINT, amount_basis TEXT, amount_period TEXT,
+  latitude DOUBLE, longitude DOUBLE,
+  building_area_square_meters DOUBLE, land_area_square_meters DOUBLE,   -- normalized copies for filtering across units; fact tables keep value and unit
+  year_built INTEGER, bedrooms INTEGER, unit_count INTEGER,
+  state_status TEXT NOT NULL,              -- exact | carried | later | none | undated
+  review_status TEXT NOT NULL);
+CREATE INDEX comparable_index_kind_date_index ON comparable_index (locker_id, kind, event_date);
+CREATE INDEX comparable_index_property_index ON comparable_index (property_id);
+CREATE TABLE property_location_key (
+  key INTEGER PRIMARY KEY NOT NULL,        -- stable integer for the R*Tree; property.rowid moves on VACUUM
+  property_id TEXT NOT NULL UNIQUE,
+  locker_id TEXT NOT NULL);
+CREATE VIRTUAL TABLE property_location_tree USING rtree(
+  key, minimum_longitude, maximum_longitude, minimum_latitude, maximum_latitude);
+CREATE VIRTUAL TABLE search_full_text USING fts5(record_reference UNINDEXED, locker_id UNINDEXED, property_id UNINDEXED, body);

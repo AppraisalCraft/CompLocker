@@ -47,6 +47,7 @@ const INGESTIBLE: &[&str] = &[
 ];
 const MANAGED: &[&str] = &[
     "locker",
+    "area",
     "actor",
     "source",
     "artifact",
@@ -214,7 +215,7 @@ fn every_ingestible_column_is_written_by_an_example() {
     let total = diesel::sql_query(
         "SELECT count(*) AS total FROM pragma_table_list
          WHERE schema='main' AND type='table' AND name NOT LIKE 'sqlite_%'
-         AND name NOT IN ('__diesel_schema_migrations','local_metadata','comparable_index','resolved_state')"
+         AND name NOT IN ('__diesel_schema_migrations','local_metadata','comparable_index','property_location_key','resolved_state')"
     ).get_result::<Count>(connection).unwrap().total;
     assert_eq!(total as usize, INGESTIBLE.len() + MANAGED.len());
     for table in INGESTIBLE.iter().chain(MANAGED) {

@@ -1,0 +1,43 @@
+{
+  "description": "Geographic record searches keep the record order: event date descending, undated records last, then kind ascending; a limit cuts the ordered list. Records of the same kind never share a date here, because their ids are generated.",
+  "setup": [
+    { "tool": "register_source_document",
+      "arguments": { "file_name": "order.pdf", "source_kind": "broker", "source_name": "Midtown Brokerage" },
+      "bind": { "source": "/source_record_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "Ordered", "latitude": 1.0, "longitude": 1.0, "confirm_new": true },
+      "bind": { "property": "/property_id" } },
+    { "tool": "save_area",
+      "arguments": { "name": "Square", "boundary": { "type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]] } } },
+    { "tool": "record_sales",
+      "arguments": { "records": [{ "client_reference": "newest sale", "property_id": "$ref:property", "source": { "source_record_id": "$ref:source", "locator": "p. 1" }, "currency": "USD", "close_price": "1000000.00", "close_date": "2025-06-01" }] },
+      "bind": { "newest_sale": "/results/0/id" } },
+    { "tool": "record_sales",
+      "arguments": { "records": [{ "client_reference": "tied sale", "property_id": "$ref:property", "source": { "source_record_id": "$ref:source", "locator": "p. 2" }, "currency": "USD", "close_price": "2000000.00", "close_date": "2025-03-01" }] },
+      "bind": { "tied_sale": "/results/0/id" } },
+    { "tool": "record_leases",
+      "arguments": { "records": [{ "client_reference": "tied lease", "property_id": "$ref:property", "source": { "source_record_id": "$ref:source", "locator": "p. 3" }, "currency": "USD", "commencement_date": "2025-03-01", "term_months": 60 }] },
+      "bind": { "tied_lease": "/results/0/id" } },
+    { "tool": "record_sales",
+      "arguments": { "records": [{ "client_reference": "undated sale", "property_id": "$ref:property", "source": { "source_record_id": "$ref:source", "locator": "p. 4" }, "currency": "USD", "status": "in_contract", "close_price": "3000000.00" }] },
+      "bind": { "undated_sale": "/results/0/id" } },
+    { "tool": "record_leases",
+      "arguments": { "records": [{ "client_reference": "undated lease", "property_id": "$ref:property", "source": { "source_record_id": "$ref:source", "locator": "p. 5" }, "currency": "USD", "term_months": 36 }] },
+      "bind": { "undated_lease": "/results/0/id" } }
+  ],
+  "cases": [
+    { "tool": "search_records",
+      "arguments": { "viewport": { "west": 0, "south": 0, "east": 2, "north": 2 } },
+      "expect": { "ordered": true, "record_ids": ["$ref:newest_sale", "$ref:tied_lease", "$ref:tied_sale", "$ref:undated_lease", "$ref:undated_sale"], "excluded_without_location": 0 } },
+    { "tool": "search_records",
+      "arguments": { "area": { "name": "Square" } },
+      "expect": { "ordered": true, "record_ids": ["$ref:newest_sale", "$ref:tied_lease", "$ref:tied_sale", "$ref:undated_lease", "$ref:undated_sale"], "excluded_without_location": 0 } },
+    { "tool": "search_records",
+      "arguments": { "near": { "latitude": 1.0, "longitude": 1.0, "radius_meters": 1000 }, "limit": 2 },
+      "expect": { "ordered": true, "record_ids": ["$ref:newest_sale", "$ref:tied_lease"], "excluded_without_location": 0,
+        "distance_meters": { "$ref:newest_sale": 0, "$ref:tied_lease": 0 } } },
+    { "tool": "search_records",
+      "arguments": { "viewport": { "west": 0, "south": 0, "east": 2, "north": 2 }, "limit": 4 },
+      "expect": { "ordered": true, "record_ids": ["$ref:newest_sale", "$ref:tied_lease", "$ref:tied_sale", "$ref:undated_lease"], "excluded_without_location": 0 } }
+  ]
+}

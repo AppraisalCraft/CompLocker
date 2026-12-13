@@ -1,3 +1,10 @@
+DROP TABLE search_full_text;
+DROP TABLE property_location_tree;
+DROP TABLE property_location_key;
+DROP TABLE comparable_index;
+DROP TABLE resolved_state;
+DROP TABLE local_metadata;
+
 DROP TABLE change_log;
 DROP TABLE field_definition;
 DROP TABLE artifact_link;
@@ -25,6 +32,7 @@ DROP TABLE party;
 DROP TABLE space;
 DROP TABLE structure;
 DROP TABLE identifier;
+DROP TABLE area;
 DROP TABLE property_parcel;
 DROP TABLE parcel;
 DROP TABLE property_address;

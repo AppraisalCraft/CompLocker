@@ -11,12 +11,22 @@ Save and retrieve records through the REST API, an MCP client or the Rust librar
 
 ## Try it with your agent
 
+**Compare source documents**
+
 > Read the lease, the 2025 tax bill and the deed for 418 Oak Street and save the
 > rent, lease dates, assessed value, taxes and last sale price in CompLocker.
 > Compare them with what's already saved for that address and tell me what
 > changed, with the source for each figure.
 
 New records start out unverified. You decide which ones to verify.
+
+**Find nearby sales inside a market area**
+
+> Save the boundary in `downtown.geojson` as “Downtown” in CompLocker.
+> Using the saved coordinates for 418 Oak Street, find sales from 2025
+> within half a mile of that address and inside Downtown. List the closest
+> first, with each address, sale date, price and distance. Tell me how many
+> sales were left out because they had no coordinates.
 
 ## Installation
 

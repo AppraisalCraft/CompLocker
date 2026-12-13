@@ -1,0 +1,123 @@
+{
+  "description": "Each shape rejection that a tool call can produce, one defect per case, with its code and path, through save_area's boundary and a search's shape. The position limit is tested by each implementation's own tests.",
+  "setup": [],
+  "cases": [
+    { "tool": "save_area",
+      "arguments": { "name": "Point", "boundary": { "type": "Point", "coordinates": [0, 0] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.type" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Line feature", "boundary": { "type": "Feature", "properties": {}, "geometry": { "type": "LineString", "coordinates": [[0, 0], [1, 1]] } } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.geometry.type" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Point in a collection", "boundary": { "type": "FeatureCollection", "features": [
+        { "type": "Feature", "properties": {}, "geometry": { "type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] } },
+        { "type": "Feature", "properties": {}, "geometry": { "type": "Point", "coordinates": [0, 0] } }] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.features[1].geometry.type" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Empty polygon", "boundary": { "type": "Polygon", "coordinates": [] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Empty multipolygon", "boundary": { "type": "MultiPolygon", "coordinates": [] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Polygon without rings", "boundary": { "type": "MultiPolygon", "coordinates": [
+        [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
+        []] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[1]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Empty collection", "boundary": { "type": "FeatureCollection", "features": [] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.features" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Null geometry", "boundary": { "type": "Feature", "properties": {}, "geometry": null } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.geometry" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Null geometry in a collection", "boundary": { "type": "FeatureCollection", "features": [
+        { "type": "Feature", "properties": {}, "geometry": null }] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.features[0].geometry" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "State Plane at the top", "boundary": {
+        "type": "Polygon", "crs": { "type": "name", "properties": { "name": "EPSG:2240" } },
+        "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.crs" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "State Plane on a feature", "boundary": { "type": "FeatureCollection", "features": [
+        { "type": "Feature", "properties": {}, "crs": { "type": "name", "properties": { "name": "EPSG:2240" } },
+          "geometry": { "type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] } }] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.features[0].crs" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "State Plane on a geometry", "boundary": { "type": "Feature", "properties": {},
+        "geometry": { "type": "Polygon", "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::2240" } },
+          "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] } } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.geometry.crs" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Longitude out of range", "boundary": { "type": "Polygon", "coordinates": [
+        [[179, 0], [181, 0], [181, 1], [179, 1], [179, 0]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[0][1]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Latitude out of range", "boundary": { "type": "MultiPolygon", "coordinates": [
+        [[[0, 89], [1, 89], [1, 91], [0, 91], [0, 89]]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[0][0][2]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "One number", "boundary": { "type": "Polygon", "coordinates": [
+        [[0, 0], [1, 0], [1], [0, 1], [0, 0]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[0][2]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Text position", "boundary": { "type": "Polygon", "coordinates": [
+        [[0, 0], [1, 0], [1, "1"], [0, 1], [0, 0]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[0][2]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Unclosed", "boundary": { "type": "Polygon", "coordinates": [
+        [[0, 0], [1, 0], [1, 1], [0, 1]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[0]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Too few positions", "boundary": { "type": "Polygon", "coordinates": [
+        [[0, 0], [1, 0], [0, 0]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[0]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Wider than half the world", "boundary": { "type": "Polygon", "coordinates": [
+        [[-170, 0], [170, 0], [170, 1], [-170, 1], [-170, 0]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[0]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Bow tie", "boundary": { "type": "Polygon", "coordinates": [
+        [[0, 0], [2, 2], [2, 0], [0, 2], [0, 0]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[0]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Hole outside", "boundary": { "type": "Polygon", "coordinates": [
+        [[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]],
+        [[3, 3], [4, 3], [4, 4], [3, 4], [3, 3]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[1]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Bow tie in a second part", "boundary": { "type": "MultiPolygon", "coordinates": [
+        [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
+        [[[3, 0], [5, 2], [5, 0], [3, 2], [3, 0]]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates[1][0]" } } },
+    { "tool": "save_area",
+      "arguments": { "name": "Holes sharing an edge", "boundary": { "type": "Polygon", "coordinates": [
+        [[0, 0], [4, 0], [4, 3], [0, 3], [0, 0]],
+        [[1, 1], [2, 1], [2, 2], [1, 2], [1, 1]],
+        [[2, 1], [3, 1], [3, 2], [2, 2], [2, 1]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "boundary.coordinates" } } },
+    { "tool": "search_properties",
+      "arguments": { "shape": { "type": "LineString", "coordinates": [[0, 0], [1, 1]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "shape.type" } } },
+    { "tool": "search_properties",
+      "arguments": { "shape": { "type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "shape.coordinates[0]" } } },
+    { "tool": "search_properties",
+      "arguments": { "shape": { "type": "Feature", "properties": {}, "geometry": null } },
+      "expect": { "problem": { "code": "invalid_value", "path": "shape.geometry" } } },
+    { "tool": "search_records",
+      "arguments": { "shape": { "type": "MultiPolygon", "coordinates": [] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "shape.coordinates" } } },
+    { "tool": "search_records",
+      "arguments": { "shape": { "type": "Polygon", "crs": { "type": "name", "properties": { "name": "EPSG:3857" } },
+        "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "shape.crs" } } },
+    { "tool": "search_records",
+      "arguments": { "shape": { "type": "FeatureCollection", "features": [
+        { "type": "Feature", "properties": {}, "geometry": { "type": "Polygon", "coordinates": [
+          [[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]],
+          [[3, 3], [4, 3], [4, 4], [3, 4], [3, 3]]] } }] } },
+      "expect": { "problem": { "code": "invalid_value", "path": "shape.features[0].geometry.coordinates[1]" } } }
+  ]
+}

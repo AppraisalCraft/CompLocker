@@ -36,7 +36,7 @@ fn has_hint(query: &PropertyQuery) -> bool {
 }
 
 impl Locker {
-    fn write_or_validate<T>(
+    pub(crate) fn write_or_validate<T>(
         &mut self,
         dry_run: bool,
         operation: impl FnOnce(&mut Transaction<'_>) -> Result<T, StoreError>,

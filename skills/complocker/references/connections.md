@@ -58,6 +58,24 @@ observation could misrepresent the building at the transaction date.
 - Use `standard_status` only with listings. For asking rents specify both
   `amount_basis` and `amount_period` when filtering by amount.
 
+To save a place under a name, call `save_area` with a GeoJSON Polygon,
+MultiPolygon, Feature or FeatureCollection in WGS84 `[longitude, latitude]`
+order. This rectangle only shows the shape of the arguments; save the official
+boundary of a real place.
+
+```json
+{"name":"Downtown study area","category":"market_area","boundary":{"type":"Polygon","coordinates":[[[-84.40,33.74],[-84.37,33.74],[-84.37,33.77],[-84.40,33.77],[-84.40,33.74]]]}}
+```
+
+Then call `search_properties` to list the properties in it, or give the same
+`area` to `search_records`.
+
+```json
+{"area":{"name":"Downtown study area"},"use_class":"office","limit":500}
+```
+
+The `search_properties` default limit is 100 and the maximum is 500.
+
 ## CLI
 
 Use `call` for a single local tool invocation without starting an HTTP server.
@@ -94,10 +112,19 @@ curl -sS --fail-with-body -H "Authorization: Bearer $COMPLOCKER_TOKEN" \
   -H 'Content-Type: application/json' -H 'X-Client-Name: research' \
   -d '{"kind":"sale","currency":"USD","amount_minimum":"1000000.0001"}' \
   http://127.0.0.1:7878/v1/search_records
+curl -sS --fail-with-body -H "Authorization: Bearer $COMPLOCKER_TOKEN" \
+  -H 'Content-Type: application/json' -H 'X-Client-Name: research' \
+  -d '{"name":"Downtown study area","boundary":{"type":"Polygon","coordinates":[[[-84.40,33.74],[-84.37,33.74],[-84.37,33.77],[-84.40,33.77],[-84.40,33.74]]]}}' \
+  http://127.0.0.1:7878/v1/save_area
+curl -sS --fail-with-body -H "Authorization: Bearer $COMPLOCKER_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"area":{"name":"Downtown study area"},"limit":500}' \
+  http://127.0.0.1:7878/v1/search_properties
 ```
 
 Use GET with query parameters for `describe_schema`, `describe_fields`,
-`get_settings`, `get_record` and `list_unverified`. Other tools accept POST
+`get_settings`, `get_record`, `list_unverified`, `list_areas` and `get_area`.
+Other tools accept POST
 with the MCP argument object as JSON (8 MiB maximum). Inspect the returned
 `problems` array on errors.
 For batches, HTTP 200 can include rejected records.

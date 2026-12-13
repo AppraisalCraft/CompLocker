@@ -36,7 +36,7 @@ The first way data gets in is an AI agent. A user drops a PDF or a CSV into the 
 - **[Owner]** Import formats. There is no CSV mapper and no PHDS, UAD or MLS importer in v1. The MCP server is the ingestion path.
 - **[Owner]** Comp sets, adjustments, reconciliation and any other analysis.
 - Sync, sharing and multi-user access. The schema leaves room; nothing is built.
-- A Postgres deployment. The DDL is written to translate; the translation is not done.
+- A Postgres deployment. This library stays SQLite-only. A Postgres deployment, if one is built, is a separate implementation that keeps the same data format and the same tool contract; it is not a second Diesel backend.
 - A network API. The REST interface listens on the loopback interface only; there is no remote access, TLS or accounts.
 - A user interface.
 
@@ -53,7 +53,7 @@ The first way data gets in is an AI agent. A user drops a PDF or a CSV into the 
 - **Rust core.** One library, usable natively and in the browser.
 - **[Owner] Diesel 2.4 with `diesel_migrations`** for queries and migrations; **`rmcp`** for the MCP server.
 - **Compatibility.** Stay compatible with common `rusqlite` and `libsqlite3-sys` versions (0.38.x), so the library can be linked into applications that also use `rusqlite`.
-- **Postgres later.** A separate Postgres migrations directory will be added when needed.
+- **Postgres as a separate implementation.** A future Postgres deployment reimplements the store against the same data format and tool contract. Shared, language-neutral test fixtures keep the two in step; see the [geographic search design](2026-12-13-geographic-search-design.md) for the first of them.
 - **Standards as mappings, not as the model.** UAD, RESO and PHDS are mapped to; none of them dictates table shapes. PHDS is a possible future interchange format.
 - **Existing crates before new code.** Where something needs new logic, the design names the smallest piece.
 - **Licence.** Elastic License 2.0.
@@ -93,11 +93,13 @@ A middle option, a thin shared parent row for every evidence record, was also co
 | Queries | Hand-written SQL | Typed query DSL, checked at compile time |
 | Schema in Rust | Hand-written row mapping | Generated `schema.rs` |
 | Migrations | `refinery`, SQLite and Postgres | `diesel_migrations`, one directory per backend |
-| Postgres later | Second implementation | Same DSL |
+| Postgres later | Second implementation | Same DSL (no longer a factor; see the update below) |
 | Browser WASM | Known to work with `sqlite-wasm-rs` | Supported on paper; unproven for this project |
 | Fit with STRICT tables | Fine | Conflicts (section 5.7) |
 
 **[Owner] Choice: Diesel.** It gives one typed query layer across SQLite and Postgres. The cost is that STRICT tables are dropped and that browser support must be proven first. **The first implementation milestone is a throwaway spike** showing Diesel on native SQLite and on browser WASM. If the spike fails, the stated fallback is `rusqlite` with `refinery` over the same DDL.
+
+**Update, 2026-12-13.** A Postgres deployment will be a separate implementation, not a second Diesel backend, so the cross-backend rows above no longer drive the choice. Diesel stays for its typed SQLite queries and compiled-in migrations. The spike passed all five checks with Diesel 2.4.1 and `diesel_migrations` 2.4.0 on Rust 1.97: native SQLite, `rusqlite` linked in the same native binary, the same checks in a real browser, `rusqlite` linked in the same WebAssembly binary, and persistence across a page reload through `sqlite-wasm-vfs` 0.2.0 on IndexedDB (`relaxed-idb`, `synchronous=OFF`). Crash durability in the browser remains untested. The throwaway spike project has been removed.
 
 ## 5. The design
 
@@ -482,10 +484,9 @@ Migrations use the `diesel_migrations` layout and are compiled in with `embed_mi
 ```
 migrations/sqlite/<timestamp>_initial/up.sql
 migrations/sqlite/<timestamp>_initial/down.sql
-migrations/postgres/...        (later)
 ```
 
-For Postgres, one `schema.rs` can serve both backends only if the Postgres column types match what Diesel sees on SQLite (`text` ids, `bigint`, `double precision`, `boolean`, `text` JSON). Choosing `uuid` or `jsonb` there means a second schema module.
+There is no Postgres migrations directory. A Postgres deployment keeps its own schema, which must read and write the same data format as this one.
 
 Every write transaction is `BEGIN IMMEDIATE`. The database file must not live in a cloud-synced folder.
 
@@ -687,7 +688,7 @@ The README and the `NOTICE.md` beside the generated dictionary subset must carry
 
 In order:
 
-1. **The spike.** A throwaway project that opens a database with Diesel on native SQLite and on browser WASM through `sqlite-wasm-rs`, runs an embedded migration, and writes and reads a row with an `i64` and an `f64`. In the browser the row must still be there after the page is reloaded, on a persistent storage backend, not only in memory. The browser half runs in a real browser, and the migration includes an FTS5 table, a JSON CHECK, a deferred composite key and a clock read. It must also link alongside `rusqlite` in one binary on each target. If the browser half fails, the fallback is `rusqlite` with `refinery`, which must pass the same checks before it is chosen; the DDL does not change.
+1. **The spike.** (Done; see the update in section 4.3.) A throwaway project that opens a database with Diesel on native SQLite and on browser WASM through `sqlite-wasm-rs`, runs an embedded migration, and writes and reads a row with an `i64` and an `f64`. In the browser the row must still be there after the page is reloaded, on a persistent storage backend, not only in memory. The browser half runs in a real browser, and the migration includes an FTS5 table, a JSON CHECK, a deferred composite key and a clock read. It must also link alongside `rusqlite` in one binary on each target. If the browser half fails, the fallback is `rusqlite` with `refinery`, which must pass the same checks before it is chosen; the DDL does not change.
 2. **The migration.** The companion SQL file becomes the first `up.sql`. Write the matching `down.sql`.
 3. **The field catalog.** Every record a caller can write is a typed input struct in the core crate; its fields carry the description, unit, allowed values and example, and the MCP schemas and discovery output are generated from it. Attribute keys and feature categories are registered in a small built-in file. A test writes every advertised example through the real tools and reads it back. Residential names and lookups come from the generated dictionary subset (section 5.9).
 4. **The store.** Validation, deterministic ids, the change log, locker-local reference checks, and an integrity pass for the polymorphic link tables.

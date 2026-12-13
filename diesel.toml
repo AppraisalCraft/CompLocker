@@ -1,4 +1,4 @@
 [print_schema]
 file = "crates/complocker-store/src/schema.rs"
 sqlite_integer_primary_key_is_bigint = true
-filter = { except_tables = ["^search_full_text($|_)"] }
+filter = { except_tables = ["^search_full_text($|_)", "^property_location_tree($|_)"] }

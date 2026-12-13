@@ -68,11 +68,11 @@ fn problem(body: Value, code: &str, path: &str) {
 #[tokio::test]
 async fn every_tool_has_exactly_one_route() {
     let app = app();
-    assert_eq!(TOOLS.len(), 20);
+    assert_eq!(TOOLS.len(), 25);
     for tool in TOOLS {
         let (method, other) = match tool.name {
             "describe_schema" | "describe_fields" | "get_settings" | "get_record"
-            | "list_unverified" => {
+            | "list_unverified" | "list_areas" | "get_area" => {
                 assert_eq!(tool.route, Route::Get);
                 ("GET", "POST")
             }
@@ -123,6 +123,23 @@ async fn get_reads_query_parameters() {
         get(&app, "describe_fields?kind=nonsense", 422).await,
         "invalid_value",
         "kind",
+    );
+    let boundary = json!({"type": "Polygon",
+        "coordinates": [[[-84.3, 33.0], [-83.3, 33.0], [-83.3, 34.0], [-84.3, 33.0]]]});
+    let saved = post(
+        &app,
+        "save_area",
+        json!({"name": "Decatur City Schools", "boundary": boundary}),
+        200,
+    )
+    .await;
+    let view = get(&app, "get_area?name=Decatur%20City%20Schools", 200).await;
+    assert_eq!(view["id"], saved["id"]);
+    assert_eq!(view["boundary"]["type"], "MultiPolygon");
+    problem(
+        get(&app, "get_area?name=Nowhere", 404).await,
+        "not_found",
+        "name",
     );
     get(&app, "list_unverified?limit=5", 200).await;
     problem(

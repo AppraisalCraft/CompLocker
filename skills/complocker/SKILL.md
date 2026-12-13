@@ -21,6 +21,28 @@ CompLocker so validation, citations, revisions and indexes stay consistent.
 Respect disabled tools and the scope of the request. A request to compare or
 preview records does not authorize saving them.
 
+## Searching by place
+
+When the user names a place such as a school district or market area:
+
+1. Call `list_areas`. If the area is saved, search with `"area":{"name":...}`.
+2. If it is missing, find an official boundary, such as from a county or school
+   district GIS portal. Register the download with `register_source_document`.
+3. Convert it to GeoJSON in WGS84 when needed, with
+   `ogr2ogr -f GeoJSON -t_srs EPSG:4326 out.geojson in.shp` or mapshaper, if
+   installed. Keep only the wanted district's features, because every feature
+   becomes part of the one area. Simplify it if it exceeds 50,000 positions.
+4. Call `save_area` with the `source_record_id` from step 2. Saving a new
+   version under an existing name needs that area's `id` and `revision`.
+
+`search_records` finds sales, leases and other records; `search_properties`
+finds properties whether or not they have records. Both also accept `near`,
+`viewport` and `shape`. `search_records` does not return observations. Reach
+them by finding the property with `search_properties`, then reading its
+observations by `property_id` ([SQLite queries](references/sql.md)). When
+`excluded_without_location` is above zero, tell the user how many results were
+left out for missing coordinates.
+
 ## Answer a property question
 
 - Match the address, unit and parcel before combining records. One building can

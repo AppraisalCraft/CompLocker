@@ -291,12 +291,17 @@ fn tool_table_is_complete() {
         "update_record",
         "retract_record",
         "list_unverified",
+        "save_area",
+        "list_areas",
+        "get_area",
+        "delete_area",
+        "search_properties",
     ];
     assert_eq!(
         TOOLS.iter().map(|tool| tool.name).collect::<Vec<_>>(),
         names
     );
-    assert_eq!(TOOLS.iter().filter(|tool| tool.writes).count(), 12);
+    assert_eq!(TOOLS.iter().filter(|tool| tool.writes).count(), 14);
     assert_eq!(
         Locker::open_in_memory()
             .unwrap()
@@ -355,7 +360,10 @@ fn write_contract_snapshot() {
 
 #[test]
 fn every_tool_has_a_locker_method() {
-    use complocker::{Id, Input, NewDocument, ObservationInput, UpdateRecord};
+    use complocker::{
+        AreaDeletion, AreaInput, AreaReference, Id, Input, NewDocument, ObservationInput,
+        UpdateRecord,
+    };
     let mut locker = Locker::open_in_memory().unwrap();
     let options = BatchOptions::default();
     let id = Id::new_v7();
@@ -424,6 +432,24 @@ fn every_tool_has_a_locker_method() {
             }
             "list_unverified" => {
                 locker.list_unverified(&Default::default()).unwrap();
+            }
+            "save_area" => {
+                let input: AreaInput =
+                    serde_json::from_value(json!({"name":"Example","boundary":{}})).unwrap();
+                let _ = locker.save_area(&input, true);
+            }
+            "list_areas" => {
+                locker.list_areas().unwrap();
+            }
+            "get_area" => {
+                let reference: AreaReference = serde_json::from_value(json!({"id": id})).unwrap();
+                let _ = locker.get_area(&reference);
+            }
+            "delete_area" => {
+                let _ = locker.delete_area(&AreaDeletion { id, revision: 1 });
+            }
+            "search_properties" => {
+                locker.search_properties(&Default::default()).unwrap();
             }
             other => panic!("missing Locker method for {other}"),
         }

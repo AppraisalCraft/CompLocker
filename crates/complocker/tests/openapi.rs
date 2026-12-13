@@ -38,7 +38,7 @@ fn document_lists_every_tool_once() {
             .contains(NOTICE)
     );
     assert!(document.get("servers").is_none());
-    assert_eq!(document["paths"].as_object().unwrap().len(), 20);
+    assert_eq!(document["paths"].as_object().unwrap().len(), 25);
     let mut writes = 0;
     for tool in TOOLS {
         let operation = operation(&document, tool);
@@ -47,7 +47,7 @@ fn document_lists_every_tool_once() {
         assert_eq!(operation["x-writes"], tool.writes);
         writes += usize::from(tool.writes);
     }
-    assert_eq!(writes, 12);
+    assert_eq!(writes, 14);
     assert_eq!(openapi(&TOOLS[..1])["paths"].as_object().unwrap().len(), 1);
 }
 

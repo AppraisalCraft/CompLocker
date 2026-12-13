@@ -82,13 +82,14 @@ fn caller() -> Caller {
 async fn every_tool_answers_identically_to_empty_arguments() {
     let mut dispatcher = Dispatcher::new(Locker::open_in_memory().unwrap());
     let app = application();
-    assert_eq!(TOOLS.len(), 20);
+    assert_eq!(TOOLS.len(), 25);
     for tool in TOOLS {
         let mut reply = dispatcher.call(&caller(), tool.name, &json!({}));
         let (status, mut body) = request(&app, tool.name, &json!({})).await;
         assert_eq!(status, rest::status_for(&reply), "{}", tool.name);
-        // An empty upsert creates a property with a fresh ID in each locker.
-        if tool.name == "upsert_property" {
+        // An empty upsert creates a property with a fresh ID in each locker,
+        // which an empty property search then returns.
+        if matches!(tool.name, "upsert_property" | "search_properties") {
             normalize(&mut body, &mut HashMap::new());
             normalize(&mut reply.body, &mut HashMap::new());
         }

@@ -193,6 +193,7 @@ fn limit_is_bounded() {
             .store
             .search_records(&SearchQuery::default())
             .unwrap()
+            .records
             .len(),
         25
     );

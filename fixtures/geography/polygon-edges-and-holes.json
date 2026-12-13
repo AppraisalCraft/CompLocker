@@ -1,0 +1,44 @@
+{
+  "description": "A point on a hole's edge is inside; a point inside the hole is not. Points on the outer edge, on outer and hole vertices, and in the interior are inside.",
+  "setup": [
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the hole edge", "latitude": 1.0, "longitude": 2.0, "confirm_new": true },
+      "bind": { "edge": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "In the hole", "latitude": 2.0, "longitude": 2.0, "confirm_new": true },
+      "bind": { "hole": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the outer edge", "latitude": 0.0, "longitude": 2.0, "confirm_new": true },
+      "bind": { "outer_edge": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the outer vertex", "latitude": 4.0, "longitude": 4.0, "confirm_new": true },
+      "bind": { "outer_vertex": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the hole vertex", "latitude": 3.0, "longitude": 3.0, "confirm_new": true },
+      "bind": { "hole_vertex": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "In the interior", "latitude": 0.5, "longitude": 0.5, "confirm_new": true },
+      "bind": { "interior": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "Outside the shell", "latitude": 5.0, "longitude": 2.0, "confirm_new": true },
+      "bind": { "outside": "/property_id" } },
+    { "tool": "save_area",
+      "arguments": { "name": "Ring", "boundary": { "type": "Polygon", "coordinates": [
+        [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]],
+        [[1, 1], [1, 3], [3, 3], [3, 1], [1, 1]]] } } }
+  ],
+  "cases": [
+    { "tool": "search_properties",
+      "arguments": { "area": { "name": "Ring" } },
+      "expect": { "property_ids": ["$ref:edge", "$ref:outer_edge", "$ref:outer_vertex", "$ref:hole_vertex", "$ref:interior"], "excluded_without_location": 0 } },
+    { "tool": "search_properties",
+      "arguments": { "shape": { "type": "Polygon", "coordinates": [
+        [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]],
+        [[1, 1], [1, 3], [3, 3], [3, 1], [1, 1]]] } },
+      "expect": { "property_ids": ["$ref:edge", "$ref:outer_edge", "$ref:outer_vertex", "$ref:hole_vertex", "$ref:interior"], "excluded_without_location": 0 } },
+    { "tool": "search_properties",
+      "arguments": { "shape": { "type": "Polygon", "coordinates": [
+        [[1, 1], [3, 1], [3, 3], [1, 3], [1, 1]]] } },
+      "expect": { "property_ids": ["$ref:edge", "$ref:hole", "$ref:hole_vertex"], "excluded_without_location": 0 } }
+  ]
+}

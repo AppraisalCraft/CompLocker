@@ -46,6 +46,7 @@ impl Store {
             diesel::sql_query("DELETE FROM search_full_text WHERE locker_id=?")
                 .bind::<Text, _>(&locker)
                 .execute(transaction.connection)?;
+            transaction.clear_location(None)?;
             let properties = live!(transaction, property)
                 .select(PropertyRow::as_select())
                 .load(transaction.connection)?;
@@ -97,6 +98,7 @@ pub(crate) fn refresh_properties(
             .bind::<Text, _>(&locker)
             .bind::<Text, _>(&property_id)
             .execute(transaction.connection)?;
+        transaction.clear_location(Some(&property_id))?;
     }
     for id in touched {
         refresh_property(transaction, &id)?;
@@ -276,6 +278,11 @@ impl Transaction<'_> {
     }
 
     fn index_property(&mut self, property: &PropertyRow) -> Result<usize, StoreError> {
+        // A merged property is in neither local index; its records belong to the survivor.
+        if property.merged_into_id.is_some() {
+            return Ok(0);
+        }
+        self.index_location(property)?;
         let address = crate::find::primary_address(self.connection, self.locker_id, &property.id)?;
         let mut count = 0;
         let mut input = None;
@@ -294,7 +301,7 @@ impl Transaction<'_> {
                     let id = row.id.clone();
                     let review_status = row.review_status.clone();
                     let currency = row.currency.clone().into();
-                    let $record = row.from_rows(self)?;
+                    let $record = row.into_input(self)?;
                     $body
                     let evidence = Evidence {
                         kind: stringify!($table), id, review_status, currency,

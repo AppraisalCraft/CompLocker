@@ -8,6 +8,7 @@ pub mod validate;
 
 pub mod date;
 pub mod derived;
+pub mod geography;
 pub mod id;
 pub mod matching;
 pub mod money;

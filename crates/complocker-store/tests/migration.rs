@@ -13,7 +13,7 @@ fn migrated_database() -> SqliteConnection {
         .unwrap();
     assert_eq!(
         connection.run_pending_migrations(MIGRATIONS).unwrap().len(),
-        2
+        1
     );
     connection
 }
@@ -45,6 +45,7 @@ fn migrations_create_expected_tables() {
         [
             "actor",
             "address",
+            "area",
             "artifact",
             "artifact_link",
             "assessment",
@@ -67,6 +68,11 @@ fn migrations_create_expected_tables() {
             "party_role",
             "property",
             "property_address",
+            "property_location_key",
+            "property_location_tree",
+            "property_location_tree_node",
+            "property_location_tree_parent",
+            "property_location_tree_rowid",
             "property_parcel",
             "rent_observation",
             "resolved_state",
@@ -188,6 +194,8 @@ fn schema_rejects_known_bad_rows() {
           VALUES ('sale', 'locker', 0, 0, 'p', 'record', 'USD', '2026-12-12', '{}')", DatabaseErrorKind::CheckViolation),
         ("INSERT INTO listing (id, locker_id, created_at, updated_at, property_id, source_record_id, currency, offering_type, standard_status)
           VALUES ('listing', 'locker', 0, 0, 'p', 'record', 'USD', 'for_sale', 'sold')", DatabaseErrorKind::CheckViolation),
+        ("INSERT INTO area (id, locker_id, created_at, updated_at, name, name_normalized, boundary_geojson)
+          VALUES ('area', 'locker', 0, 0, 'Area', 'AREA', '[]')", DatabaseErrorKind::CheckViolation),
     ] {
         assert_database_error(&mut connection, sql, kind);
     }
@@ -211,6 +219,30 @@ fn schema_rejects_known_bad_rows() {
         .unwrap();
     assert_eq!(
         diesel::sql_query(second_site)
+            .execute(&mut connection)
+            .unwrap(),
+        1
+    );
+
+    connection
+        .batch_execute(
+            "INSERT INTO area (id, locker_id, created_at, updated_at, name, name_normalized, boundary_geojson)
+             VALUES ('area', 'locker', 0, 0, 'Area', 'AREA', '{}')",
+        )
+        .unwrap();
+    let second_area =
+        "INSERT INTO area (id, locker_id, created_at, updated_at, name, name_normalized, boundary_geojson)
+                       VALUES ('area2', 'locker', 0, 0, 'Area', 'AREA', '{}')";
+    assert_database_error(
+        &mut connection,
+        second_area,
+        DatabaseErrorKind::UniqueViolation,
+    );
+    connection
+        .batch_execute("UPDATE area SET deleted_at = 1 WHERE id = 'area'")
+        .unwrap();
+    assert_eq!(
+        diesel::sql_query(second_area)
             .execute(&mut connection)
             .unwrap(),
         1
@@ -242,7 +274,7 @@ fn down_migrations_leave_no_tables() {
     seed_database(&mut connection);
     assert_eq!(
         connection.revert_all_migrations(MIGRATIONS).unwrap().len(),
-        2
+        1
     );
     assert!(user_tables(&mut connection).is_empty());
 }
@@ -253,7 +285,7 @@ fn no_banned_abbreviations_in_migrations_or_schema() {
     let crate_directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for path in [
         "../../migrations/sqlite/2026-12-12-000000_initial/up.sql",
-        "../../migrations/sqlite/2026-12-12-000001_local/up.sql",
+        "../../migrations/sqlite/2026-12-12-000000_initial/down.sql",
         "src/schema.rs",
     ] {
         let text = std::fs::read_to_string(crate_directory.join(path)).unwrap();

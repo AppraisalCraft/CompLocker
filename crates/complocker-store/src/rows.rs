@@ -62,6 +62,23 @@ row!(AddressRow, address, id, {
     attributes: String,
 });
 
+row!(AreaRow, area, id, {
+    id: String,
+    locker_id: String,
+    revision: i32,
+    created_at: i64,
+    updated_at: i64,
+    deleted_at: Option<i64>,
+    created_by: Option<String>,
+    origin_id: Option<String>,
+    name: String,
+    name_normalized: String,
+    category: Option<String>,
+    description: Option<String>,
+    boundary_geojson: String,
+    source_record_id: Option<String>,
+});
+
 row!(ArtifactRow, artifact, id, {
     id: String,
     locker_id: String,

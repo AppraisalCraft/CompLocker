@@ -1,0 +1,34 @@
+{
+  "description": "Viewport edges are included: a zero-width viewport is a single meridian, a zero-height viewport a single parallel, and a decimal edge such as 0.1 keeps its exact value, so a point stored at longitude 0.1 is on it.",
+  "setup": [
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the meridian", "latitude": 0.0, "longitude": 1.0, "confirm_new": true },
+      "bind": { "on_meridian": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the meridian at the corner", "latitude": 2.0, "longitude": 1.0, "confirm_new": true },
+      "bind": { "on_corner": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "Beside the meridian", "latitude": 0.0, "longitude": 1.5, "confirm_new": true },
+      "bind": { "beside_meridian": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the decimal edge", "latitude": 5.0, "longitude": 0.1, "confirm_new": true },
+      "bind": { "on_decimal": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "Short of the decimal edge", "latitude": 5.0, "longitude": 0.0625, "confirm_new": true },
+      "bind": { "short_of_decimal": "/property_id" } }
+  ],
+  "cases": [
+    { "tool": "search_properties",
+      "arguments": { "viewport": { "west": 1, "south": -2, "east": 1, "north": 2 } },
+      "expect": { "property_ids": ["$ref:on_meridian", "$ref:on_corner"], "excluded_without_location": 0 } },
+    { "tool": "search_properties",
+      "arguments": { "viewport": { "west": -2, "south": 0, "east": 2, "north": 0 } },
+      "expect": { "property_ids": ["$ref:on_meridian", "$ref:beside_meridian"], "excluded_without_location": 0 } },
+    { "tool": "search_properties",
+      "arguments": { "viewport": { "west": 0.1, "south": 4, "east": 1, "north": 6 } },
+      "expect": { "property_ids": ["$ref:on_decimal"], "excluded_without_location": 0 } },
+    { "tool": "search_properties",
+      "arguments": { "viewport": { "west": -1, "south": 4, "east": 0.1, "north": 6 } },
+      "expect": { "property_ids": ["$ref:on_decimal", "$ref:short_of_decimal"], "excluded_without_location": 0 } }
+  ]
+}

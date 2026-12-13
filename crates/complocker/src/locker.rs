@@ -51,6 +51,9 @@ pub struct RecordList {
     pub records: Vec<Value>,
     /// Number of records returned after applying the limit.
     pub count: usize,
+    /// For a geographic search, how many matches were left out for lacking coordinates.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excluded_without_location: Option<usize>,
 }
 
 impl RecordList {
@@ -58,6 +61,7 @@ impl RecordList {
         Self {
             count: records.len(),
             records,
+            excluded_without_location: None,
         }
     }
 }
@@ -152,7 +156,11 @@ impl Locker {
 
     /// Search the local comparable index.
     pub fn search_records(&mut self, query: &SearchQuery) -> Result<RecordList, Error> {
-        Ok(RecordList::new(self.store.search_records(query)?))
+        let results = self.store.search_records(query)?;
+        Ok(RecordList {
+            excluded_without_location: results.excluded_without_location,
+            ..RecordList::new(results.records)
+        })
     }
 
     /// Find records awaiting owner review.

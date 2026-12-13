@@ -8,10 +8,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{
-    AddressInput, AttributeDefinition, Candidate, FeatureDefinition, FieldDocumentation, Id,
-    IdentifierInput, ItemResult, Kind, NewAssessment, NewDocument, NewLease, NewListing,
-    NewOperatingStatement, NewRentObservation, NewSale, NewTransfer, ObservationInput, OnDuplicate,
-    ParcelInput, Problem, PropertyInput, RecordList, SearchQuery, UnverifiedQuery,
+    AddressInput, AreaDeletion, AreaInput, AreaListing, AreaReference, AreaSummary, AreaView,
+    AttributeDefinition, Candidate, FeatureDefinition, FieldDocumentation, Id, IdentifierInput,
+    ItemResult, Kind, NewAssessment, NewDocument, NewLease, NewListing, NewOperatingStatement,
+    NewRentObservation, NewSale, NewTransfer, ObservationInput, OnDuplicate, ParcelInput, Problem,
+    PropertyInput, PropertyPlace, PropertySearchQuery, RecordList, SearchQuery, UnverifiedQuery,
 };
 
 /// Version shared by the tool table and the REST document.
@@ -189,7 +190,7 @@ pub const TOOLS: &[ToolSpec] = &[
     ),
     tool::<SearchQuery, RecordList>(
         "search_records",
-        "Search comparable records.",
+        "Search records by kind, date, amount, size, text or place.",
         false,
         Route::Post,
     ),
@@ -210,6 +211,36 @@ pub const TOOLS: &[ToolSpec] = &[
         "List records awaiting review.",
         false,
         Route::Get,
+    ),
+    tool::<WriteArguments<AreaInput>, AreaSaved>(
+        "save_area",
+        "Save a named boundary, or replace one by id at its current revision.",
+        true,
+        Route::Post,
+    ),
+    tool::<NoArguments, AreaList>(
+        "list_areas",
+        "List saved areas without their boundaries.",
+        false,
+        Route::Get,
+    ),
+    tool::<AreaReference, AreaView>(
+        "get_area",
+        "Read one saved area by id or name, with its boundary.",
+        false,
+        Route::Get,
+    ),
+    tool::<AreaDeletion, AreaDeleted>(
+        "delete_area",
+        "Delete a saved area at its current revision.",
+        true,
+        Route::Post,
+    ),
+    tool::<PropertySearchQuery, PropertyList>(
+        "search_properties",
+        "Search properties by place, use class or use type.",
+        false,
+        Route::Post,
     ),
 ];
 
@@ -662,6 +693,75 @@ pub struct RecordRetracted {
     pub id: Id,
     /// Retraction outcome.
     pub status: RetractionStatus,
+}
+
+/// Outcome of saving an area.
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum AreaStatus {
+    /// A new area was saved.
+    Created,
+    /// An existing area was replaced.
+    Updated,
+    /// Validation succeeded without a write.
+    Valid,
+}
+
+/// Result of saving a named boundary.
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[non_exhaustive]
+pub struct AreaSaved {
+    /// Area identifier, absent for a dry run.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<Id>,
+    /// Revision to supply when replacing or deleting, absent for a dry run.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub revision: Option<i32>,
+    /// Creation, update or validation outcome.
+    pub status: AreaStatus,
+    /// The size and extent of the saved boundary.
+    pub summary: AreaSummary,
+}
+
+/// Outcome of a successful area deletion.
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum AreaDeletionStatus {
+    /// The area was deleted.
+    Deleted,
+}
+
+/// Result of deleting an area.
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[non_exhaustive]
+pub struct AreaDeleted {
+    /// Identifier of the deleted area.
+    pub id: Id,
+    /// Deletion outcome.
+    pub status: AreaDeletionStatus,
+}
+
+/// Saved areas in name order, without their boundaries.
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[non_exhaustive]
+pub struct AreaList {
+    /// Every saved area.
+    pub areas: Vec<AreaListing>,
+    /// Number of areas returned.
+    pub count: usize,
+}
+
+/// A page of matching properties.
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[non_exhaustive]
+pub struct PropertyList {
+    /// Matching properties in property id order.
+    pub properties: Vec<PropertyPlace>,
+    /// Number of properties returned after applying the limit.
+    pub count: usize,
+    /// For a geographic search, how many matches were left out for lacking coordinates.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excluded_without_location: Option<usize>,
 }
 
 pub(crate) const MAXIMUM_HEADERS: usize = 500;

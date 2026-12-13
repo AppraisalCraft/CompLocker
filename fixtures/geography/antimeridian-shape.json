@@ -1,0 +1,41 @@
+{
+  "description": "A shape split at the antimeridian into a MultiPolygon covers points on both sides and on the split line under either sign, saved as an area or passed as a drawn shape.",
+  "setup": [
+    { "tool": "upsert_property",
+      "arguments": { "name": "West part", "latitude": 0.0, "longitude": 175.0, "confirm_new": true },
+      "bind": { "west_part": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "East part", "latitude": 0.0, "longitude": -175.0, "confirm_new": true },
+      "bind": { "east_part": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the split, positive", "latitude": 1.0, "longitude": 180.0, "confirm_new": true },
+      "bind": { "positive_split": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the split, negative", "latitude": 2.0, "longitude": -180.0, "confirm_new": true },
+      "bind": { "negative_split": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "On the prime meridian", "latitude": 0.0, "longitude": 0.0, "confirm_new": true },
+      "bind": { "prime": "/property_id" } },
+    { "tool": "upsert_property",
+      "arguments": { "name": "North of the shape", "latitude": 20.0, "longitude": 175.0, "confirm_new": true },
+      "bind": { "north": "/property_id" } },
+    { "tool": "save_area",
+      "arguments": { "name": "Date Line", "boundary": { "type": "MultiPolygon", "coordinates": [
+        [[[170, -10], [180, -10], [180, 10], [170, 10], [170, -10]]],
+        [[[-180, -10], [-170, -10], [-170, 10], [-180, 10], [-180, -10]]]] } } }
+  ],
+  "cases": [
+    { "tool": "search_properties",
+      "arguments": { "area": { "name": "Date Line" } },
+      "expect": { "property_ids": ["$ref:west_part", "$ref:east_part", "$ref:positive_split", "$ref:negative_split"], "excluded_without_location": 0 } },
+    { "tool": "search_properties",
+      "arguments": { "shape": { "type": "MultiPolygon", "coordinates": [
+        [[[170, -10], [180, -10], [180, 10], [170, 10], [170, -10]]],
+        [[[-180, -10], [-170, -10], [-170, 10], [-180, 10], [-180, -10]]]] } },
+      "expect": { "property_ids": ["$ref:west_part", "$ref:east_part", "$ref:positive_split", "$ref:negative_split"], "excluded_without_location": 0 } },
+    { "tool": "search_properties",
+      "arguments": { "shape": { "type": "Polygon", "coordinates": [
+        [[170, -10], [180, -10], [180, 10], [170, 10], [170, -10]]] } },
+      "expect": { "property_ids": ["$ref:west_part", "$ref:positive_split"], "excluded_without_location": 0 } }
+  ]
+}

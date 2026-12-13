@@ -305,7 +305,7 @@ macro_rules! load_children {
             .select($model::as_select())
             .load($transaction.connection)?
             .into_iter()
-            .map($model::from_rows)
+            .map($model::into_input)
             .collect::<Result<Vec<_>, _>>()?;
         (!children.is_empty()).then_some(children)
     }};
@@ -367,7 +367,7 @@ impl SaleRow {
             }
         ))
     }
-    pub(crate) fn from_rows(
+    pub(crate) fn into_input(
         self,
         transaction: &mut Transaction<'_>,
     ) -> Result<NewSale, StoreError> {
@@ -501,7 +501,7 @@ impl LeaseRow {
             }
         ))
     }
-    pub(crate) fn from_rows(
+    pub(crate) fn into_input(
         self,
         transaction: &mut Transaction<'_>,
     ) -> Result<NewLease, StoreError> {
@@ -661,7 +661,7 @@ impl ListingRow {
             }
         ))
     }
-    pub(crate) fn from_rows(
+    pub(crate) fn into_input(
         self,
         transaction: &mut Transaction<'_>,
     ) -> Result<NewListing, StoreError> {
@@ -778,7 +778,7 @@ impl RentObservationRow {
             }
         ))
     }
-    pub(crate) fn from_rows(
+    pub(crate) fn into_input(
         self,
         transaction: &mut Transaction<'_>,
     ) -> Result<NewRentObservation, StoreError> {
@@ -853,7 +853,7 @@ impl OperatingStatementRow {
             }
         ))
     }
-    pub(crate) fn from_rows(
+    pub(crate) fn into_input(
         self,
         transaction: &mut Transaction<'_>,
     ) -> Result<NewOperatingStatement, StoreError> {
@@ -938,7 +938,7 @@ impl TransferRow {
             }
         ))
     }
-    pub(crate) fn from_rows(
+    pub(crate) fn into_input(
         self,
         transaction: &mut Transaction<'_>,
     ) -> Result<NewTransfer, StoreError> {
@@ -1016,7 +1016,7 @@ impl AssessmentRow {
             }
         ))
     }
-    pub(crate) fn from_rows(
+    pub(crate) fn into_input(
         self,
         transaction: &mut Transaction<'_>,
     ) -> Result<NewAssessment, StoreError> {
@@ -1074,7 +1074,7 @@ impl SaleComponentRow {
             }
         ))
     }
-    fn from_rows(self) -> Result<SaleComponentInput, StoreError> {
+    fn into_input(self) -> Result<SaleComponentInput, StoreError> {
         Ok(SaleComponentInput {
             kind: ComponentKind::parse(&self.kind)?,
             amount: Money(self.amount),
@@ -1116,7 +1116,7 @@ impl LeaseTermRow {
             }
         ))
     }
-    fn from_rows(self) -> Result<LeaseTermInput, StoreError> {
+    fn into_input(self) -> Result<LeaseTermInput, StoreError> {
         Ok(LeaseTermInput {
             kind: LeaseTermKind::parse(&self.kind)?,
             from_date: self
@@ -1164,7 +1164,7 @@ impl ListingEventRow {
             }
         ))
     }
-    fn from_rows(self) -> Result<ListingEventInput, StoreError> {
+    fn into_input(self) -> Result<ListingEventInput, StoreError> {
         Ok(ListingEventInput {
             event_date: PartialDate::parse(&self.event_date)?,
             standard_status: self
@@ -1197,7 +1197,7 @@ impl StatementLineRow {
             }
         ))
     }
-    fn from_rows(self) -> Result<StatementLineInput, StoreError> {
+    fn into_input(self) -> Result<StatementLineInput, StoreError> {
         Ok(StatementLineInput {
             category: LineCategory::parse(&self.category)?,
             code: self.code,
@@ -1362,7 +1362,7 @@ macro_rules! evidence {
                     .filter($table::id.eq(id.to_string()))
                     .select($model::as_select())
                     .first(self.connection)?;
-                row.from_rows(self)
+                row.into_input(self)
             }
 
             pub fn $write(

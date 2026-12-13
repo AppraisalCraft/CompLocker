@@ -210,7 +210,8 @@ impl Transaction<'_> {
             operating_statement,
             address,
             source,
-            actor
+            actor,
+            area
         ) {
             Ok(1) => Ok(()),
             Ok(_) => {

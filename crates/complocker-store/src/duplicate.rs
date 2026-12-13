@@ -245,27 +245,7 @@ impl Transaction<'_> {
         review_status: &str,
         reset_review: Option<bool>,
     ) -> Result<bool, StoreError> {
-        let Some(revision) = revision else {
-            let mut issue = problem(
-                ProblemCode::MissingRequired,
-                "revision",
-                "An update requires a revision.",
-                json!(null),
-            );
-            issue.hint = Some("Read the record first and pass its revision.".into());
-            return Err(issue.into());
-        };
-        if revision != current {
-            let mut issue = problem(
-                ProblemCode::StaleRevision,
-                "revision",
-                "This record has changed.",
-                json!(current),
-            );
-            issue.expected = Some(current.to_string());
-            issue.hint = Some("Read the record again and reapply the change.".into());
-            return Err(issue.into());
-        }
+        check_revision(revision, current)?;
         let reset = self.actor_kind != ActorKind::User && review_status == "verified";
         if reset && reset_review != Some(true) {
             let mut issue = problem(
@@ -279,4 +259,30 @@ impl Transaction<'_> {
         }
         Ok(reset)
     }
+}
+
+/// The caller's revision must be given and must be the stored one.
+pub(crate) fn check_revision(revision: Option<i32>, current: i32) -> Result<(), StoreError> {
+    let Some(revision) = revision else {
+        let mut issue = problem(
+            ProblemCode::MissingRequired,
+            "revision",
+            "An update requires a revision.",
+            json!(null),
+        );
+        issue.hint = Some("Read the record first and pass its revision.".into());
+        return Err(issue.into());
+    };
+    if revision != current {
+        let mut issue = problem(
+            ProblemCode::StaleRevision,
+            "revision",
+            "This record has changed.",
+            json!(current),
+        );
+        issue.expected = Some(current.to_string());
+        issue.hint = Some("Read the record again and reapply the change.".into());
+        return Err(issue.into());
+    }
+    Ok(())
 }

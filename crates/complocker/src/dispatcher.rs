@@ -3,8 +3,8 @@ use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::{
-    Caller, DescribeFields, Error, FindProperty, Kind, Locker, Problem, ProblemCode, RecordKey,
-    TOOLS, WriteArguments, tools::record::record_tool,
+    Caller, DescribeFields, Error, FindProperty, Kind, Locker, NoArguments, Problem, ProblemCode,
+    RecordKey, TOOLS, WriteArguments, tools::record::record_tool,
 };
 
 /// Dispatch JSON calls through a locker, applying the current remote switches.
@@ -179,8 +179,10 @@ impl Dispatcher {
             ));
         }
         if let Some(option) = arguments.get("dry_run") {
-            let supported = matches!(name, "register_source_document" | "upsert_property")
-                || name.starts_with("record_");
+            let supported = matches!(
+                name,
+                "register_source_document" | "upsert_property" | "save_area"
+            ) || name.starts_with("record_");
             if !supported || !option.is_boolean() {
                 return Ok(ToolReply::problem(
                     ProblemCode::InvalidValue,
@@ -274,6 +276,23 @@ impl Dispatcher {
             }
             "list_unverified" => {
                 ToolReply::success(self.locker.list_unverified(&decode(arguments)?)?)
+            }
+            "save_area" => {
+                // Areas use neither the Input trait nor the catalog, so decode the record directly.
+                let input: WriteArguments<Value> = decode(arguments)?;
+                ToolReply::success(
+                    self.locker
+                        .save_area(&decode(&input.record)?, input.dry_run)?,
+                )
+            }
+            "list_areas" => {
+                let NoArguments {} = decode(arguments)?;
+                ToolReply::success(self.locker.list_areas()?)
+            }
+            "get_area" => ToolReply::success(self.locker.get_area(&decode(arguments)?)?),
+            "delete_area" => ToolReply::success(self.locker.delete_area(&decode(arguments)?)?),
+            "search_properties" => {
+                ToolReply::success(self.locker.search_properties(&decode(arguments)?)?)
             }
             _ => unavailable(),
         })

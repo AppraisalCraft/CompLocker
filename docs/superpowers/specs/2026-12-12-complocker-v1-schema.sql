@@ -214,6 +214,24 @@ CREATE TABLE property_parcel (
 CREATE INDEX property_parcel_property_index ON property_parcel (property_id);
 CREATE INDEX property_parcel_parcel_index ON property_parcel (parcel_id);
 
+CREATE TABLE area (                                -- a named boundary drawn or imported by a person
+  id            TEXT PRIMARY KEY NOT NULL,
+  locker_id     TEXT NOT NULL REFERENCES locker(id),
+  revision      INTEGER NOT NULL DEFAULT 1,
+  created_at    BIGINT NOT NULL,
+  updated_at    BIGINT NOT NULL,
+  deleted_at    BIGINT,
+  created_by    TEXT REFERENCES actor(id),
+  origin_id     TEXT,
+  name          TEXT NOT NULL,                     -- as the person gave it
+  name_normalized     TEXT NOT NULL,
+  category      TEXT,                              -- free finding label: 'school_district', 'market_area'
+  description   TEXT,
+  boundary_geojson TEXT NOT NULL CHECK (json_valid(boundary_geojson) AND json_type(boundary_geojson) = 'object'),
+  source_record_id TEXT REFERENCES source_record(id)   -- the document the boundary came from
+);
+CREATE UNIQUE INDEX area_name_live_unique ON area (locker_id, name_normalized) WHERE deleted_at IS NULL;
+
 CREATE TABLE identifier (
   id            TEXT PRIMARY KEY NOT NULL,
   locker_id     TEXT NOT NULL REFERENCES locker(id),

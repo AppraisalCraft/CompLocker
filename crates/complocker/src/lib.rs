@@ -92,6 +92,7 @@
 mod contract;
 mod dispatcher;
 mod tools {
+    mod area;
     mod discovery;
     mod maintain;
     mod property;
@@ -108,6 +109,10 @@ pub use locker::{Caller, Locker, RecordList, SessionScope, UnverifiedQuery};
 pub use complocker_core::{
     catalog::{AttributeDefinition, Catalog, FeatureDefinition, FieldDocumentation, LookupValue},
     date::PartialDate,
+    geography::{
+        AreaDeletion, AreaInput, AreaListing, AreaReference, AreaSummary, AreaView, BoundingBox,
+        Viewport,
+    },
     id::Id,
     input::{
         AddressInput, AreaRange, Attributes, BasisAmount, FeatureInput, FeeAmount, GrossRent,
@@ -129,8 +134,8 @@ pub use complocker_core::{
     },
 };
 pub use complocker_store::{
-    BatchOptions, Candidate, ItemResult, ItemStatus, Near, PropertyQuery, SearchQuery, WriteStatus,
-    Written,
+    BatchOptions, Candidate, ItemResult, ItemStatus, Near, PropertyPlace, PropertyQuery,
+    PropertySearchQuery, SearchQuery, WriteStatus, Written,
 };
 
 #[cfg(all(feature = "mcp", target_arch = "wasm32"))]

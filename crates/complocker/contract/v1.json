@@ -20104,6 +20104,34 @@
               "null"
             ]
           },
+          "area": {
+            "additionalProperties": false,
+            "default": null,
+            "description": "A saved area, named by its id or by its name.",
+            "properties": {
+              "id": {
+                "default": null,
+                "description": "The area's id. Give this or `name`, not both.",
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "default": null,
+                "description": "The area's name, ignoring case, spaces and punctuation.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "building_area_maximum": {
             "additionalProperties": false,
             "default": null,
@@ -20395,6 +20423,10 @@
               "null"
             ]
           },
+          "shape": {
+            "default": null,
+            "description": "A GeoJSON Polygon, MultiPolygon, Feature or FeatureCollection in WGS84 longitude and latitude."
+          },
           "standard_status": {
             "default": null,
             "enum": [
@@ -20420,6 +20452,39 @@
               "string",
               "null"
             ]
+          },
+          "viewport": {
+            "additionalProperties": false,
+            "default": null,
+            "description": "A map's bounds in degrees, possibly unwrapped across the antimeridian.",
+            "properties": {
+              "east": {
+                "format": "double",
+                "type": "number"
+              },
+              "north": {
+                "format": "double",
+                "type": "number"
+              },
+              "south": {
+                "format": "double",
+                "type": "number"
+              },
+              "west": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "west",
+              "south",
+              "east",
+              "north"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "title": "SearchQuery",
@@ -20435,6 +20500,15 @@
             "format": "uint",
             "minimum": 0,
             "type": "integer"
+          },
+          "excluded_without_location": {
+            "description": "For a geographic search, how many matches were left out for lacking coordinates.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "records": {
             "description": "Matching records in result order.",
@@ -20714,6 +20788,15 @@
             "minimum": 0,
             "type": "integer"
           },
+          "excluded_without_location": {
+            "description": "For a geographic search, how many matches were left out for lacking coordinates.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "records": {
             "description": "Matching records in result order.",
             "items": true,
@@ -20728,6 +20811,683 @@
         "type": "object"
       },
       "route": "GET",
+      "writes": false
+    },
+    {
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Options and fields for a single-record write.",
+        "properties": {
+          "boundary": {
+            "description": "A GeoJSON Polygon, MultiPolygon, Feature or FeatureCollection in WGS84 longitude and latitude."
+          },
+          "category": {
+            "default": null,
+            "description": "An optional label such as school_district or market_area.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "default": null,
+            "description": "An optional note for people and agents.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Validate without committing changes.",
+            "type": "boolean"
+          },
+          "id": {
+            "default": null,
+            "description": "The area to replace. Omit to create a new area.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The area's name, unique in the locker ignoring case, spaces and punctuation.",
+            "type": "string"
+          },
+          "revision": {
+            "default": null,
+            "description": "The current revision of the area to replace. Required with `id`.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_record_id": {
+            "default": null,
+            "description": "The registered source document the boundary came from.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "boundary"
+        ],
+        "title": "WriteArguments",
+        "type": "object"
+      },
+      "name": "save_area",
+      "reply_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Result of saving a named boundary.",
+        "properties": {
+          "id": {
+            "description": "Area identifier, absent for a dry run.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "description": "Revision to supply when replacing or deleting, absent for a dry run.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "Creation, update or validation outcome.",
+            "oneOf": [
+              {
+                "const": "created",
+                "description": "A new area was saved.",
+                "type": "string"
+              },
+              {
+                "const": "updated",
+                "description": "An existing area was replaced.",
+                "type": "string"
+              },
+              {
+                "const": "valid",
+                "description": "Validation succeeded without a write.",
+                "type": "string"
+              }
+            ]
+          },
+          "summary": {
+            "description": "The size and extent of the saved boundary.",
+            "properties": {
+              "bounding_box": {
+                "description": "The smallest longitude-latitude rectangle holding the boundary.",
+                "properties": {
+                  "east": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "north": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "south": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "west": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "west",
+                  "south",
+                  "east",
+                  "north"
+                ],
+                "type": "object"
+              },
+              "polygon_count": {
+                "description": "How many polygons the boundary has.",
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "position_count": {
+                "description": "How many positions the boundary has, over every ring of every polygon.",
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "bounding_box",
+              "polygon_count",
+              "position_count"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "status",
+          "summary"
+        ],
+        "title": "AreaSaved",
+        "type": "object"
+      },
+      "route": "POST",
+      "writes": true
+    },
+    {
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Empty argument object for tools without parameters.",
+        "title": "NoArguments",
+        "type": "object"
+      },
+      "name": "list_areas",
+      "reply_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Saved areas in name order, without their boundaries.",
+        "properties": {
+          "areas": {
+            "description": "Every saved area.",
+            "items": {
+              "description": "A saved area without its boundary.",
+              "properties": {
+                "category": {
+                  "description": "The area's label, if any.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "description": "The area's note, if any.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "description": "The area's id.",
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The area's name as given.",
+                  "type": "string"
+                },
+                "revision": {
+                  "description": "The area's current revision.",
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "source_record_id": {
+                  "description": "The source document the boundary came from, if any.",
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "revision",
+                "name",
+                "category",
+                "description",
+                "source_record_id"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "count": {
+            "description": "Number of areas returned.",
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "areas",
+          "count"
+        ],
+        "title": "AreaList",
+        "type": "object"
+      },
+      "route": "GET",
+      "writes": false
+    },
+    {
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "A saved area, named by its id or by its name.",
+        "properties": {
+          "id": {
+            "default": null,
+            "description": "The area's id. Give this or `name`, not both.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "default": null,
+            "description": "The area's name, ignoring case, spaces and punctuation.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "AreaReference",
+        "type": "object"
+      },
+      "name": "get_area",
+      "reply_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A saved area with its boundary.",
+        "properties": {
+          "boundary": {
+            "description": "The stored boundary as a GeoJSON MultiPolygon."
+          },
+          "category": {
+            "description": "The area's label, if any.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "description": "The area's note, if any.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The area's id.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "description": "The area's name as given.",
+            "type": "string"
+          },
+          "revision": {
+            "description": "The area's current revision.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "source_record_id": {
+            "description": "The source document the boundary came from, if any.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "description": "The size and extent of the boundary.",
+            "properties": {
+              "bounding_box": {
+                "description": "The smallest longitude-latitude rectangle holding the boundary.",
+                "properties": {
+                  "east": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "north": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "south": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "west": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "west",
+                  "south",
+                  "east",
+                  "north"
+                ],
+                "type": "object"
+              },
+              "polygon_count": {
+                "description": "How many polygons the boundary has.",
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "position_count": {
+                "description": "How many positions the boundary has, over every ring of every polygon.",
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "bounding_box",
+              "polygon_count",
+              "position_count"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "name",
+          "category",
+          "description",
+          "source_record_id",
+          "summary",
+          "boundary"
+        ],
+        "title": "AreaView",
+        "type": "object"
+      },
+      "route": "GET",
+      "writes": false
+    },
+    {
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "An area to delete at its current revision.",
+        "properties": {
+          "id": {
+            "description": "The area to delete.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "revision": {
+            "description": "The area's current revision.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "title": "AreaDeletion",
+        "type": "object"
+      },
+      "name": "delete_area",
+      "reply_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Result of deleting an area.",
+        "properties": {
+          "id": {
+            "description": "Identifier of the deleted area.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "description": "Deletion outcome.",
+            "oneOf": [
+              {
+                "const": "deleted",
+                "description": "The area was deleted.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "AreaDeleted",
+        "type": "object"
+      },
+      "route": "POST",
+      "writes": true
+    },
+    {
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "additionalProperties": false,
+            "default": null,
+            "description": "A saved area, named by its id or by its name.",
+            "properties": {
+              "id": {
+                "default": null,
+                "description": "The area's id. Give this or `name`, not both.",
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "default": null,
+                "description": "The area's name, ignoring case, spaces and punctuation.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "limit": {
+            "default": null,
+            "format": "int64",
+            "maximum": 500,
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "near": {
+            "additionalProperties": false,
+            "default": null,
+            "properties": {
+              "latitude": {
+                "format": "double",
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              "longitude": {
+                "format": "double",
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              "radius_meters": {
+                "format": "double",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "latitude",
+              "longitude",
+              "radius_meters"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "shape": {
+            "default": null,
+            "description": "A GeoJSON Polygon, MultiPolygon, Feature or FeatureCollection in WGS84 longitude and latitude."
+          },
+          "use_class": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "use_type": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "viewport": {
+            "additionalProperties": false,
+            "default": null,
+            "description": "A map's bounds in degrees, possibly unwrapped across the antimeridian.",
+            "properties": {
+              "east": {
+                "format": "double",
+                "type": "number"
+              },
+              "north": {
+                "format": "double",
+                "type": "number"
+              },
+              "south": {
+                "format": "double",
+                "type": "number"
+              },
+              "west": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "west",
+              "south",
+              "east",
+              "north"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "title": "PropertySearchQuery",
+        "type": "object"
+      },
+      "name": "search_properties",
+      "reply_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A page of matching properties.",
+        "properties": {
+          "count": {
+            "description": "Number of properties returned after applying the limit.",
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "excluded_without_location": {
+            "description": "For a geographic search, how many matches were left out for lacking coordinates.",
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "properties": {
+            "description": "Matching properties in property id order.",
+            "items": {
+              "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "distance_meters": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "latitude": {
+                  "format": "double",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "longitude": {
+                  "format": "double",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "property_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "use_class": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "use_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "property_id",
+                "name",
+                "address",
+                "latitude",
+                "longitude",
+                "use_class",
+                "use_type"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "properties",
+          "count"
+        ],
+        "title": "PropertyList",
+        "type": "object"
+      },
+      "route": "POST",
       "writes": false
     }
   ]

@@ -53,6 +53,25 @@ diesel::table! {
 }
 
 diesel::table! {
+    area (id) {
+        id -> Text,
+        locker_id -> Text,
+        revision -> Integer,
+        created_at -> BigInt,
+        updated_at -> BigInt,
+        deleted_at -> Nullable<BigInt>,
+        created_by -> Nullable<Text>,
+        origin_id -> Nullable<Text>,
+        name -> Text,
+        name_normalized -> Text,
+        category -> Nullable<Text>,
+        description -> Nullable<Text>,
+        boundary_geojson -> Text,
+        source_record_id -> Nullable<Text>,
+    }
+}
+
+diesel::table! {
     artifact (id) {
         id -> Text,
         locker_id -> Text,
@@ -581,6 +600,14 @@ diesel::table! {
 }
 
 diesel::table! {
+    property_location_key (key) {
+        key -> BigInt,
+        property_id -> Text,
+        locker_id -> Text,
+    }
+}
+
+diesel::table! {
     property_parcel (id) {
         id -> Text,
         locker_id -> Text,
@@ -1021,6 +1048,9 @@ diesel::table! {
 diesel::joinable!(actor -> locker (locker_id));
 diesel::joinable!(address -> actor (created_by));
 diesel::joinable!(address -> locker (locker_id));
+diesel::joinable!(area -> actor (created_by));
+diesel::joinable!(area -> locker (locker_id));
+diesel::joinable!(area -> source_record (source_record_id));
 diesel::joinable!(artifact -> actor (created_by));
 diesel::joinable!(artifact -> locker (locker_id));
 diesel::joinable!(artifact_link -> actor (created_by));
@@ -1135,6 +1165,7 @@ diesel::joinable!(verification -> locker (locker_id));
 diesel::allow_tables_to_appear_in_same_query!(
     actor,
     address,
+    area,
     artifact,
     artifact_link,
     assessment,
@@ -1157,6 +1188,7 @@ diesel::allow_tables_to_appear_in_same_query!(
     party_role,
     property,
     property_address,
+    property_location_key,
     property_parcel,
     rent_observation,
     resolved_state,

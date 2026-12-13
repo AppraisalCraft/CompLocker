@@ -1,0 +1,4 @@
+# `Problem` is the public error type of every check and is 136 bytes. Boxing it
+# would change the public API for no measurable gain. The lint fires at sizes of
+# at least the threshold, so the next size up still flags anything larger.
+large-error-threshold = 144

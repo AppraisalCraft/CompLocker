@@ -1,5 +1,7 @@
 use super::*;
-use complocker_store::{SearchQuery, Store};
+use complocker_store::{
+    PropertySearchQuery, PropertySearchResults, SearchQuery, SearchResults, Store,
+};
 impl Fixture {
     pub fn sale(&mut self) -> Id {
         let input = self.record(json!({"close_date":"2025-03-14","close_price":"12500000"}));
@@ -40,8 +42,31 @@ impl Fixture {
             .id
     }
     pub fn search(&mut self, values: Value) -> Vec<Value> {
+        self.search_results(values).records
+    }
+    pub fn search_results(&mut self, values: Value) -> SearchResults {
         let query: SearchQuery = from_value(values).unwrap();
         self.store.search_records(&query).unwrap()
+    }
+    #[allow(dead_code)]
+    pub fn search_places(&mut self, values: Value) -> PropertySearchResults {
+        let query: PropertySearchQuery = from_value(values).unwrap();
+        self.store.search_properties(&query).unwrap()
+    }
+    #[allow(dead_code)]
+    pub fn property_at(&mut self, latitude: Option<f64>, longitude: Option<f64>) -> Id {
+        self.property_with(json!({"latitude": latitude, "longitude": longitude}))
+    }
+    #[allow(dead_code)]
+    pub fn property_with(&mut self, values: Value) -> Id {
+        let input: PropertyInput = from_value(values).unwrap();
+        self.store
+            .write(&self.actor, |transaction| {
+                transaction.create_property(&input)
+            })
+            .unwrap()
+            .written
+            .id
     }
     #[allow(dead_code)]
     pub fn reopen(&mut self) {
